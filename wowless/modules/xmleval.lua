@@ -682,6 +682,15 @@ return function(
         processAttr(ctx, attr, obj, v)
       end
     end
+    -- local addition (wow-ui-mockup): XML useAtlasSize / desaturated had no impl.
+    if phase == 'middle' and obj.SetAtlas then
+      if e.attr.atlas and e.attr.useatlassize then
+        obj:SetAtlas(e.attr.atlas, true)
+      end
+      if e.attr.desaturated ~= nil then
+        obj:SetDesaturated(e.attr.desaturated)
+      end
+    end
   end
 
   local function implUiobjectType(e)

@@ -7,7 +7,9 @@ SELECT
   m.CommittedFlags,
   m.CommittedLeft,
   m.CommittedRight,
-  m.CommittedTop
+  m.CommittedTop,
+  m.OverrideHeight,
+  m.OverrideWidth
 FROM
   UiTextureAtlasMember AS m
 INNER JOIN UiTextureAtlas AS a ON m.UiTextureAtlasID = a.ID

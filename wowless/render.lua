@@ -117,6 +117,7 @@ local function frames2rects(hframes, product, screenWidth, screenHeight)
                       try = try,
                     }
                   end)(),
+                  desaturation = t.desaturation, -- local addition (wow-ui-mockup)
                   drawLayer = drawLayer,
                   drawSubLayer = drawSubLayer,
                   horizTile = t:GetHorizTile(),

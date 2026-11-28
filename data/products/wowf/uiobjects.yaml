@@ -9070,6 +9070,8 @@ TextureBase:
       - name: blocking
         type: boolean
     IsDesaturated:
+      impl:
+        uiobjectimpl: Texture/IsDesaturated
       inputs:
       outputs:
       - name: desaturated
@@ -9137,6 +9139,8 @@ TextureBase:
         type: number
       outputs:
     SetDesaturated:
+      impl:
+        uiobjectimpl: Texture/SetDesaturated
       inputs:
       - default: false
         name: desaturated
