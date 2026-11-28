@@ -36,7 +36,9 @@ local function factory(theProduct)
     for k, v in pairs(defs) do
       local success, msg = pcall(function()
         local data = require('pl.file').read(('extracts/%s/db2/%s.db2'):format(theProduct, k))
-        assert(data, 'missing db2 for ' .. k)
+        if not data then -- local patch (wow-ui-mockup): leave the table empty when fetch skipped its db2
+          return
+        end
         for row in require('tools.db2').rows(data, v) do
           local values = {}
           for fk in ipairs(v) do

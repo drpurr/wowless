@@ -1281,6 +1281,9 @@ target_link_libraries(
     SDL3::SDL3
     $<IF:$<TARGET_EXISTS:SDL3_image::SDL3_image-shared>,SDL3_image::SDL3_image-shared,SDL3_image::SDL3_image-static>
 )
+# local addition (wow-ui-mockup)
+add_lua_executable(mockupfetch ${CMAKE_CURRENT_SOURCE_DIR}/tools/mockupfetch.lua
+                   luapath penlight toolstactless)
 add_lua_executable(
   render
   ${CMAKE_CURRENT_SOURCE_DIR}/tools/sdlrender.lua

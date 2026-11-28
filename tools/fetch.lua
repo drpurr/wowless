@@ -112,7 +112,13 @@ local function processTocDir(dir)
 end
 
 for db in pairs(dofile('runtime/' .. product .. '_dblist.lua')) do
-  save(path.join('db2', db .. '.db2'), fetch(fdids[db:lower()]))
+  -- local patch (wow-ui-mockup): Item.db2 is not on the CDN for wowf 70888; skip missing db2s.
+  local content = fetch(fdids[db:lower()])
+  if content then
+    save(path.join('db2', db .. '.db2'), content)
+  else
+    print('skipping missing db2 ' .. db)
+  end
 end
 
 for line in processFile('Interface/ui-toc-list.txt'):gmatch('[^\r\n]+') do

@@ -28,6 +28,46 @@ return function(
   local QueueWarning = warningqueue.QueueWarning
   local QueueXmlWarning = xmlwarningqueue.QueueXmlWarning
   local parseXml = xml
+
+  -- local addition (wow-ui-mockup): Blizzard's import() module system (Forever 1.60 uses it).
+  -- A Lua file's return value is stored under its path; import(".A.B") resolves A/B.lua
+  -- against the caller file's folder, import("Addon.A.B") against that addon's root.
+  local importModules = {}
+  local importFileRoots = {} -- file key -> addon root key
+  local importAddonRoots = {} -- addon name (lower) -> addon root key
+  local function importKey(p)
+    return (p:gsub('^@', ''):gsub('\\', '/'):gsub('%.lua$', ''):lower())
+  end
+  local function import(name)
+    local root
+    local rel = name:match('^%.(.+)$')
+    if rel then
+      -- first stack frame that is an addon file (impl wrappers sit in between)
+      for level = 2, 20 do
+        local info = debug.getinfo(level, 'S')
+        if not info then
+          break
+        end
+        root = importFileRoots[importKey(info.source)]
+        if root then
+          break
+        end
+      end
+    else
+      local addon
+      addon, rel = name:match('^([^.]+)%.(.+)$')
+      root = addon and importAddonRoots[addon:lower()]
+    end
+    if not root or not rel then
+      log(1, 'import: cannot resolve %q', name)
+      return nil
+    end
+    local mod = importModules[root .. '/' .. rel:gsub('%.', '/'):lower()]
+    if mod == nil then
+      log(1, 'import: %q not loaded', name)
+    end
+    return mod
+  end
   local bindings = bindingsmodule.bindings
   local securemixins = {}
   local xmlimpls = datalua.xmlimpls
@@ -207,8 +247,11 @@ return function(
       setfenv(fn, secureenv)
     end
     debug.setnewclosuretaint(closureTaint)
-    security.CallSandbox(fn, ...)
+    local _, ret = security.CallSandbox(fn, ...)
     debug.setnewclosuretaint(nil)
+    if not line and ret ~= nil then
+      importModules[importKey(filename)] = ret
+    end
     -- Super hacky hack to hook ScrollingMessageFrameMixin.AddMessage
     local after = genv.ScrollingMessageFrameMixin
     if after and not before then
@@ -868,6 +911,12 @@ return function(
         if isXml then
           loadXml(addonName, addonEnv, addonRoot, useSecureEnv, filename, content)
         else
+          if addonName and addonRoot then
+            local rootKey = importKey(path.normalize(addonRoot))
+            importAddonRoots[addonName:lower()] = rootKey
+            -- relative imports resolve against the importing file's own folder
+            importFileRoots[importKey(filename)] = (importKey(filename):match('^(.*)/[^/]*$') or rootKey)
+          end
           loadLuaString(filename, content, nil, useSecureEnv, closureTaint, addonName, addonEnv)
         end
       else
@@ -879,6 +928,7 @@ return function(
   return {
     CreateUIObject = CreateUIObject,
     frames = frames,
+    import = import,
     LoadFile = LoadFile,
   }
 end

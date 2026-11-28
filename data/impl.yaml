@@ -447,7 +447,8 @@ GetTime:
 hooksecurefunc:
   stdlib: hooksecurefunc
 import:
-  impl:
+  moduledelegate:
+    name: xmleval
 ipairs:
   stdlib: ipairs
 IsAddOnLoaded:
