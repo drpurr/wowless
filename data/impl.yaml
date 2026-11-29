@@ -198,6 +198,47 @@ C_Timer.NewTicker:
 C_Timer.NewTimer:
   moduledelegate:
     name: time
+C_Traits.GetTreeInfo:
+  impl:
+    sqls:
+    - C_Traits.GetTreeInfo
+C_Traits.GetEntryInfo:
+  impl:
+    sqls:
+    - C_Traits.GetEntryInfo
+C_Traits.GetDefinitionInfo:
+  impl:
+    sqls:
+    - C_Traits.GetDefinitionInfo
+C_Traits.GetConditionInfo:
+  impl:
+    modules:
+      units:
+    sqls:
+    - C_Traits.GetConditionInfo
+C_Traits.GetTreeCurrencyInfo:
+  impl:
+    modules:
+      units:
+    sqls:
+    - C_Traits.GetTreeCurrencyInfo
+C_Traits.GetNodeCost:
+  impl:
+    sqls:
+    - C_Traits.GetNodeCost
+C_Spell.GetSpellName:
+  impl:
+    sqls:
+    - C_Spell.GetSpellName
+C_Spell.GetSpellTexture:
+  impl:
+    sqls:
+    - C_Spell.GetSpellTexture
+C_Spell.GetSpellInfo:
+  impl:
+    sqls:
+    - C_Spell.GetSpellName
+    - C_Spell.GetSpellTexture
 C_Traits.GetConfigInfo:
   impl:
     modules:
@@ -218,6 +259,7 @@ C_Traits.GetNodeInfo:
     - C_Traits.GetNodeInfo.edges
     - C_Traits.GetNodeInfo.groups
     - C_Traits.GetNodeInfo.conditions
+    - C_Traits.GetNodeInfo.incoming
 C_Traits.GetTreeNodes:
   impl:
     sqls:

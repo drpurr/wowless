@@ -56,6 +56,22 @@ C_Texture.GetAtlasInfo_11_1_5:
     UiTextureAtlasElement: Name COLLATE NOCASE
     UiTextureAtlasMember: UiTextureAtlasElementID
   type: lookup
+C_Traits.GetTreeInfo:
+  type: lookup
+C_Traits.GetEntryInfo:
+  type: lookup
+C_Traits.GetDefinitionInfo:
+  type: lookup
+C_Traits.GetConditionInfo:
+  type: lookup
+C_Traits.GetTreeCurrencyInfo:
+  type: cursor
+C_Traits.GetNodeCost:
+  type: cursor
+C_Spell.GetSpellName:
+  type: lookup
+C_Spell.GetSpellTexture:
+  type: lookup
 C_Traits.GetConfigInfo:
   type: lookup
 C_Traits.GetNodeInfo:
@@ -68,6 +84,8 @@ C_Traits.GetNodeInfo.conditions:
     TraitNodeXTraitCond: TraitNodeID
   table: true
   type: cursor
+C_Traits.GetNodeInfo.incoming:
+  type: lookup
 C_Traits.GetNodeInfo.edges:
   table: true
   type: cursor

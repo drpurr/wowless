@@ -26699,6 +26699,7 @@ C_Spell.GetSpellIDForSpellIdentifier:
   - name: spellID
     type: number
 C_Spell.GetSpellInfo:
+  impl: C_Spell.GetSpellInfo
   inputs:
   - name: spellIdentifier
     type: string
@@ -26751,6 +26752,7 @@ C_Spell.GetSpellMaxCumulativeAuraApplications:
   - name: cumulativeAura
     type: number
 C_Spell.GetSpellName:
+  impl: C_Spell.GetSpellName
   inputs:
   - name: spellIdentifier
     type: string
@@ -26790,6 +26792,7 @@ C_Spell.GetSpellSubtext:
   - name: subtext
     type: string
 C_Spell.GetSpellTexture:
+  impl: C_Spell.GetSpellTexture
   inputs:
   - name: spellIdentifier
     type: string
@@ -30526,6 +30529,7 @@ C_Traits.GenerateInspectImportString:
   - name: importString
     type: string
 C_Traits.GetConditionInfo:
+  impl: C_Traits.GetConditionInfo
   inputs:
   - name: configID
     type: number
@@ -30581,6 +30585,7 @@ C_Traits.GetConfigVariationID:
   - name: variationID
     type: number
 C_Traits.GetDefinitionInfo:
+  impl: C_Traits.GetDefinitionInfo
   inputs:
   - name: definitionID
     type: number
@@ -30590,6 +30595,7 @@ C_Traits.GetDefinitionInfo:
     type:
       structure: C_Traits.TraitDefinitionInfo
 C_Traits.GetEntryInfo:
+  impl: C_Traits.GetEntryInfo
   inputs:
   - name: configID
     type: number
@@ -30648,6 +30654,7 @@ C_Traits.GetMaxAvailableTraitCurrency:
   - name: maxAvailable
     type: number
 C_Traits.GetNodeCost:
+  impl: C_Traits.GetNodeCost
   inputs:
   - name: configID
     type: number
@@ -30764,6 +30771,7 @@ C_Traits.GetTraitSystemWidgetSetID:
   - name: uiWidgetSetID
     type: number
 C_Traits.GetTreeCurrencyInfo:
+  impl: C_Traits.GetTreeCurrencyInfo
   inputs:
   - name: configID
     type: number
@@ -30785,6 +30793,7 @@ C_Traits.GetTreeHash:
     type:
       arrayof: number
 C_Traits.GetTreeInfo:
+  impl: C_Traits.GetTreeInfo
   inputs:
   - name: configID
     type: number

@@ -1,14 +1,9 @@
-local datalua, talents, units, baseSql, entriesSqlCursor, edgesSqlCursor, groupsSqlCursor, conditionsSqlCursor = ...
+local datalua, talents, units, baseSql, entriesSqlCursor, edgesSqlCursor, groupsSqlCursor, conditionsSqlCursor, incomingSql = ...
 return function(configID, nodeID)
   -- TODO mix in the state to determine the state dependent fields
 
   local returnPlayerData = (configID == talents.activeConfigID)
   local returnInspectData = (configID == datalua.globals.Constants.TraitConsts.VIEW_TRAIT_CONFIG_ID)
-
-  -- if invalid configID: empty return
-  if not returnPlayerData and not returnInspectData then
-    return
-  end
 
   local player = units.player
   local specID = (returnPlayerData and player.spec) or (returnInspectData and talents.viewLoadoutSpecID)
@@ -39,16 +34,24 @@ return function(configID, nodeID)
     isAvailable = false,
     ranksPurchased = 0,
     canRefundRank = false,
+    -- local addition (wow-ui-mockup): required by the wowf structure
+    entryIDToRanksIncreased = {},
+    isDisplayError = false,
+    ranksIncreased = 0,
+    totalMaxRanks = 0,
   }
 
+  -- local change (wow-ui-mockup): an unknown config (e.g. before the frame has one) gets the zeroed
+  -- node, not nothing: the output is not nilable and SharedTalentFrame calls it that early.
   local foundNodeID, posX, posY, nodeType, nodeFlags = baseSql(nodeID)
-  if not foundNodeID then
+  if not foundNodeID or (not returnPlayerData and not returnInspectData) then
     return zeroedNodeInfo
   end
 
   local isVisible = true
   local forceVisible = false
   local conditions = {}
+  local gated = false
   for conditionInfo in conditionsSqlCursor(nodeID) do
     local conditionID = conditionInfo.ID
     local conditionType = conditionInfo.CondType
@@ -70,6 +73,10 @@ return function(configID, nodeID)
       isVisible = false
     end
     conditions[conditionID] = true
+    -- local addition (wow-ui-mockup): nothing is spent yet, so any spend requirement gates the node.
+    if (conditionInfo.spentRequired or 0) > 0 then
+      gated = true
+    end
   end
   local conditionIDs = {}
   for conditionID, _ in pairs(conditions) do
@@ -103,13 +110,17 @@ return function(configID, nodeID)
     table.insert(groupIDs, groupID)
   end
 
+  -- local addition (wow-ui-mockup): fresh character state. A node is available when no spend gate
+  -- applies, and purchasable when it also has no prerequisite edges (none are purchased yet).
+  local isAvailable = not gated
+  local meetsEdges = (incomingSql(nodeID) or 0) == 0
   return {
-    meetsEdgeRequirements = false, -- state
+    meetsEdgeRequirements = meetsEdges, -- state
     entryIDs = entryIDs,
     ID = nodeID,
     posX = posX,
     posY = posY,
-    canPurchaseRank = false, -- state
+    canPurchaseRank = isAvailable and meetsEdges and maxRanks > 0, -- state
     currentRank = 0, -- state
     visibleEdges = visibleEdges,
     isVisible = true,
@@ -121,8 +132,14 @@ return function(configID, nodeID)
     type = nodeType,
     activeRank = 0, -- state
     groupIDs = groupIDs,
-    isAvailable = false, -- state
+    isAvailable = isAvailable, -- state
     ranksPurchased = 0, -- state
     canRefundRank = false, -- state
+    -- local addition (wow-ui-mockup): required by the wowf structure; the first entry is the active one.
+    entryIDToRanksIncreased = {},
+    isDisplayError = false,
+    ranksIncreased = 0,
+    totalMaxRanks = maxRanks,
+    activeEntry = entryIDs[1] and { entryID = entryIDs[1], rank = 0 } or nil,
   }
 end

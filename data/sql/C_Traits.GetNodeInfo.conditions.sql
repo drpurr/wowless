@@ -2,7 +2,10 @@ SELECT
   COALESCE(cond1.ID, cond2.ID) AS ID,
   COALESCE(cond1.CondType, cond2.CondType) AS CondType,
   COALESCE(specset1.ChrSpecializationID, specset2.ChrSpecializationID, 0)
-    AS specID
+    AS specID,
+  -- local addition (wow-ui-mockup): points that must be spent first (tier gates)
+  COALESCE(cond1.SpentAmountRequired, cond2.SpentAmountRequired, 0)
+    AS spentRequired
 FROM TraitNode AS node
 LEFT JOIN TraitNodeXTraitCond AS nxc ON node.ID = nxc.TraitNodeID
 LEFT JOIN TraitNodeGroupXTraitNode AS gxn ON node.ID = gxn.TraitNodeID

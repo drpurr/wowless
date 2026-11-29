@@ -117,8 +117,22 @@ local function processTocDir(dir)
 end
 
 for db in pairs(dofile('runtime/' .. product .. '_dblist.lua')) do
-  -- local patch (wow-ui-mockup): Item.db2 is not on the CDN for wowf 70888; skip missing db2s.
+  -- local patch (wow-ui-mockup): some db2s are not on the CDN for wowf 70888.
   local content = fetch(fdids[db:lower()])
+  if not content then
+    -- The CDN withholds some tables for wowf (SpellMisc, Item). wago.tools serves the same file by
+    -- FileDataID for this exact build; it only fills a gap, and only DB2 bytes are accepted.
+    local url = ('https://wago.tools/api/casc/%d?version=%s.%s&download'):format(fdids[db:lower()], build.version, build.build)
+    local pipe = io.popen(('curl -sfL -A wowless-fetch %q'):format(url))
+    local body = pipe and pipe:read('*a')
+    if pipe then
+      pipe:close()
+    end
+    if body and body:sub(1, 3) == 'WDC' then
+      content = body
+      print('fetched db2 ' .. db .. ' from wago.tools (missing on the CDN)')
+    end
+  end
   if content then
     save(path.join('db2', db .. '.db2'), content)
   else
