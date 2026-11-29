@@ -50,6 +50,8 @@ local save = (function()
   end
 end)()
 
+local fonts = {} -- local addition (wow-ui-mockup): font= files, saved for text measurement
+
 local processFile = (function()
   local lxp = require('lxp')
   local function doProcessFile(fn, root)
@@ -62,6 +64,9 @@ local processFile = (function()
       local parser = lxp.new({
         StartElement = function(_, name, attrs)
           local lname = string.lower(name)
+          if attrs.font and attrs.font:find('[\\/]') then -- a file path, not a font object name
+            fonts[attrs.font:gsub('\\', '/'):lower()] = true
+          end
           if (lname == 'include' or lname == 'script') and attrs.file then
             if doProcessFile(joinRelative(fn, attrs.file), root) then
               return true
@@ -130,5 +135,11 @@ for line in processFile('Interface/ui-gen-addon-list.txt'):gmatch('[^\r\n]+') do
   end
 end
 processFile('Interface/AddOns/Blizzard_SharedXML/UI.xsd')
+for font in pairs(fonts) do
+  local content = fetch(font)
+  if content then
+    save(font, content) -- lowercase path; wowless/modules/fontinstance.lua reads it there
+  end
+end
 
 save('roothash.lua', require('tools.util').returntable(fetch:rootnamehashes()))

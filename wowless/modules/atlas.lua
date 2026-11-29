@@ -50,6 +50,7 @@ return function(env)
       t:SetTexture(fileDataID)
       t:SetHorizTile(band(committedFlags, 0x4) ~= 0)
       t:SetVertTile(band(committedFlags, 0x2) ~= 0)
+      t.atlasRect = nil
       t:SetTexCoord(
         committedLeft / atlasWidth,
         committedRight / atlasWidth,
@@ -57,6 +58,8 @@ return function(env)
         committedBottom / atlasHeight
       )
       t.atlas = elementName
+      -- local addition (wow-ui-mockup): later SetTexCoord calls are relative to this rect, as in the client.
+      t.atlasRect = { committedLeft / atlasWidth, committedRight / atlasWidth, committedTop / atlasHeight, committedBottom / atlasHeight }
     end
   end
 

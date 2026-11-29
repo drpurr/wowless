@@ -26,4 +26,12 @@ return function(self, a1, a2, a3, a4, a5, a6, a7, a8)
     self.brx = a2
     self.bry = a4
   end
+  -- local addition (wow-ui-mockup): on an atlas texture, coords are relative to the atlas rect.
+  local ar = self.atlasRect
+  if ar then
+    for _, k in ipairs({ 'tl', 'bl', 'tr', 'br' }) do
+      self[k .. 'x'] = ar[1] + self[k .. 'x'] * (ar[2] - ar[1])
+      self[k .. 'y'] = ar[3] + self[k .. 'y'] * (ar[4] - ar[3])
+    end
+  end
 end

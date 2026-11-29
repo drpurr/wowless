@@ -19,6 +19,14 @@ Button/Enable:
   luafile:
 Button/GetText:
   luafile:
+Button/GetTextHeight:
+  luafile:
+    modules:
+      fontinstance:
+Button/GetTextWidth:
+  luafile:
+    modules:
+      fontinstance:
 Button/IsEnabled:
   luafile:
 Button/RegisterForClicks:
@@ -83,8 +91,20 @@ FontInstance/GetFontObject:
 FontInstance/SetFontObject:
   moduledelegate:
     name: fontinstance
+FontString/GetStringHeight:
+  luafile:
+    modules:
+      fontinstance:
+FontString/GetStringWidth:
+  luafile:
+    modules:
+      fontinstance:
+FontString/SetFormattedText:
+  luafile:
 FontString/SetText:
   luafile:
+    modules:
+      dirty:
 ForbiddenMixin/SetForbidden:
   luafile:
 Frame/CreateFontString:
@@ -265,6 +285,8 @@ Region/SetPoint:
     name: points
 Region/SetScale:
   luafile:
+    modules:
+      dirty:
 Region/SetShown:
   moduledelegate:
     name: visibility

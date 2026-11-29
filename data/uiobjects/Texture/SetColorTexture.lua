@@ -5,4 +5,5 @@ return function(self, r, g, b, a)
   self.colorTextureA = tonumber(a) or 1
   self.texture = nil
   self.atlas = nil
+  self.atlasRect = nil
 end

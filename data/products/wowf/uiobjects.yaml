@@ -1390,11 +1390,15 @@ Button:
         nilable: true
         type: string
     GetTextHeight:
+      impl:
+        uiobjectimpl: Button/GetTextHeight
       inputs:
       outputs:
       - name: height
         type: number
     GetTextWidth:
+      impl:
+        uiobjectimpl: Button/GetTextWidth
       inputs:
       outputs:
       - name: width
@@ -3726,11 +3730,15 @@ FontString:
       - name: smoothScaling
         type: boolean
     GetStringHeight:
+      impl:
+        uiobjectimpl: FontString/GetStringHeight
       inputs:
       outputs:
       - name: height
         type: number
     GetStringWidth:
+      impl:
+        uiobjectimpl: FontString/GetStringWidth
       inputs:
       outputs:
       - name: width
@@ -3753,6 +3761,8 @@ FontString:
       - name: textScale
         type: number
     GetUnboundedStringWidth:
+      impl:
+        uiobjectimpl: FontString/GetStringWidth
       inputs:
       outputs:
       - name: width
@@ -3802,6 +3812,8 @@ FontString:
         type: number
       outputs:
     SetFormattedText:
+      impl:
+        uiobjectimpl: FontString/SetFormattedText
       inputs:
       - name: text
         type: string

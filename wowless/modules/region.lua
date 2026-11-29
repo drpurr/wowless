@@ -1,4 +1,4 @@
-return function(dirty, system, visibility)
+return function(dirty, fontinstance, system, visibility)
   local IsVisible = visibility.IsVisible
   local SetDirty = dirty.SetDirty
 
@@ -27,21 +27,23 @@ return function(dirty, system, visibility)
     TOPRIGHT = 'top',
   }
 
-  local function resolvex(p)
+  -- local change (wow-ui-mockup): rects are absolute (screen units); offsets and sizes are in the
+  -- region's own space, so they scale by its effective scale. Getters convert back, as the client does.
+  local function resolvex(p, s)
     if p then
       local rt, rp, x, _ = unpack(p)
       rt = rt or screen
       local f = pxf[rp]
-      return (f and rt[f] or (rt.left + rt.right) / 2) + x
+      return (f and rt[f] or (rt.left + rt.right) / 2) + x * s
     end
   end
 
-  local function resolvey(p)
+  local function resolvey(p, s)
     if p then
       local rt, rp, _, y = unpack(p)
       rt = rt or screen
       local f = pyf[rp]
-      return (f and rt[f] or (rt.top + rt.bottom) / 2) + y
+      return (f and rt[f] or (rt.top + rt.bottom) / 2) + y * s
     end
   end
 
@@ -55,14 +57,25 @@ return function(dirty, system, visibility)
     if r.dirty then
       r.dirty = false
       local p = r.points
-      local by = resolvey(validated(p.BOTTOMLEFT) or validated(p.BOTTOM) or validated(p.BOTTOMRIGHT))
-      local lx = resolvex(validated(p.TOPLEFT) or validated(p.LEFT) or validated(p.BOTTOMLEFT))
-      local rx = resolvex(validated(p.TOPRIGHT) or validated(p.RIGHT) or validated(p.BOTTOMRIGHT))
-      local ty = resolvey(validated(p.TOPLEFT) or validated(p.TOP) or validated(p.TOPRIGHT))
-      local mx = resolvex(validated(p.TOP) or validated(p.CENTER) or validated(p.BOTTOM))
-      local my = resolvey(validated(p.LEFT) or validated(p.CENTER) or validated(p.RIGHT))
-      local w = (r.width ~= 0 and r.width) or (mx and rx and (rx - mx) * 2) or (mx and lx and (mx - lx) * 2)
-      local h = (r.height ~= 0 and r.height) or (my and ty and (ty - my) * 2) or (my and by and (my - by) * 2)
+      local s = r:GetEffectiveScale()
+      local by = resolvey(validated(p.BOTTOMLEFT) or validated(p.BOTTOM) or validated(p.BOTTOMRIGHT), s)
+      local lx = resolvex(validated(p.TOPLEFT) or validated(p.LEFT) or validated(p.BOTTOMLEFT), s)
+      local rx = resolvex(validated(p.TOPRIGHT) or validated(p.RIGHT) or validated(p.BOTTOMRIGHT), s)
+      local ty = resolvey(validated(p.TOPLEFT) or validated(p.TOP) or validated(p.TOPRIGHT), s)
+      local mx = resolvex(validated(p.TOP) or validated(p.CENTER) or validated(p.BOTTOM), s)
+      local my = resolvey(validated(p.LEFT) or validated(p.CENTER) or validated(p.RIGHT), s)
+      local w = (r.width ~= 0 and r.width * s) or (mx and rx and (rx - mx) * 2) or (mx and lx and (mx - lx) * 2)
+      local h = (r.height ~= 0 and r.height * s) or (my and ty and (ty - my) * 2) or (my and by and (my - by) * 2)
+      -- local addition (wow-ui-mockup): an unsized FontString (1x1 default) takes its text's size.
+      if r.type == 'fontstring' then
+        local tw, th = fontinstance.Measure(r)
+        if r.width <= 1 then
+          w = (tw or 0) * s
+        end
+        if r.height <= 1 then
+          h = (th or 0) * s
+        end
+      end
       local bb = by or (ty and h and ty - h) or (my and h and my - h / 2)
       local ll = lx or (rx and w and rx - w) or (mx and w and mx - w / 2)
       local rr = rx or (lx and w and lx + w) or (mx and w and mx + w / 2)
@@ -86,13 +99,14 @@ return function(dirty, system, visibility)
 
   local function GetBottom(r)
     if validate(r) then
-      return r.bottom
+      return r.bottom / r:GetEffectiveScale()
     end
   end
 
   local function GetCenter(r)
     if validate(r) then
-      return (r.left + r.right) / 2, (r.bottom + r.top) / 2
+      local s = r:GetEffectiveScale()
+      return (r.left + r.right) / 2 / s, (r.bottom + r.top) / 2 / s
     end
   end
 
@@ -100,32 +114,32 @@ return function(dirty, system, visibility)
     if ignoreRect or not validate(r) then
       return r.height
     else
-      return r.top - r.bottom
+      return (r.top - r.bottom) / r:GetEffectiveScale()
     end
   end
 
   local function GetLeft(r)
     if validate(r) then
-      return r.left
+      return r.left / r:GetEffectiveScale()
     end
   end
 
   local function GetRect(r)
     if validate(r) then
-      return r.left, r.bottom, r.right - r.left, r.top - r.bottom
+      local s = r:GetEffectiveScale()
+      return r.left / s, r.bottom / s, (r.right - r.left) / s, (r.top - r.bottom) / s
     end
   end
 
   local function GetRight(r)
     if validate(r) then
-      return r.right
+      return r.right / r:GetEffectiveScale()
     end
   end
 
   local function GetScaledRect(r)
     if validate(r) then
-      local s = r:GetEffectiveScale()
-      return r.left * s, r.bottom * s, (r.right - r.left) * s, (r.top - r.bottom) * s
+      return r.left, r.bottom, r.right - r.left, r.top - r.bottom
     end
   end
 
@@ -133,13 +147,14 @@ return function(dirty, system, visibility)
     if ignoreRect or not validate(r) then
       return r.width, r.height
     else
-      return r.right - r.left, r.top - r.bottom
+      local s = r:GetEffectiveScale()
+      return (r.right - r.left) / s, (r.top - r.bottom) / s
     end
   end
 
   local function GetTop(r)
     if validate(r) then
-      return r.top
+      return r.top / r:GetEffectiveScale()
     end
   end
 
@@ -147,7 +162,7 @@ return function(dirty, system, visibility)
     if ignoreRect or not validate(r) then
       return r.width
     else
-      return r.right - r.left
+      return (r.right - r.left) / r:GetEffectiveScale()
     end
   end
 

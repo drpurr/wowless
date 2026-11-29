@@ -69,6 +69,8 @@ events:
     scripts:
 fontinstance:
   deps:
+    dirty:
+    loadercfg:
 funtainer:
   deps:
     luaobjects:
@@ -134,6 +136,7 @@ points:
 region:
   deps:
     dirty:
+    fontinstance:
     system:
     visibility:
 scripts:
