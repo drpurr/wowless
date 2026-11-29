@@ -118,6 +118,7 @@ local function frames2rects(hframes, product, screenWidth, screenHeight)
     if next(regions) then
       table.insert(frames, {
         name = frame:GetDebugName(),
+        highlight = (frame.mockHovered or frame.highlightLocked) or nil, -- local addition (wow-ui-mockup): HIGHLIGHT layer shows
         ancestors = (function() -- local addition (wow-ui-mockup): frames without regions are not dumped
           local t, p = {}, frame:GetParent()
           while p do

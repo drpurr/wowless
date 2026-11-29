@@ -105,6 +105,13 @@ local function init(modules, lite)
       os.exit(exitCode or 1)
     end,
     debugstack = _G.debugstack,
+    -- local additions (wow-ui-mockup): drive a frame's mouse state for mockups.
+    runScript = function(frame, name, ...) -- every handler for the script, hooks included
+      modules.scripts.RunScript(modules.uiobjects.UserData(frame), name, ...)
+    end,
+    setHovered = function(frame, hovered)
+      modules.uiobjects.UserData(frame).mockHovered = hovered or nil
+    end,
   }
   genv.__wowless = __wowless
   secureenv.__wowless = __wowless

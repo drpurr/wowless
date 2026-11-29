@@ -4494,6 +4494,8 @@ Frame:
       - name: usingParentLevel
         type: boolean
     LockHighlight:
+      impl:
+        uiobjectimpl: Frame/LockHighlight
       inputs:
       outputs:
     Lower:
@@ -4843,6 +4845,8 @@ Frame:
       inputs:
       outputs:
     UnlockHighlight:
+      impl:
+        uiobjectimpl: Frame/UnlockHighlight
       inputs:
       outputs:
     UnregisterAllEvents:

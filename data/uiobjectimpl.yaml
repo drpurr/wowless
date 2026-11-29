@@ -107,6 +107,10 @@ FontString/SetText:
       dirty:
 ForbiddenMixin/SetForbidden:
   luafile:
+Frame/LockHighlight:
+  luafile:
+Frame/UnlockHighlight:
+  luafile:
 Frame/CreateFontString:
   luafile:
     modules:
