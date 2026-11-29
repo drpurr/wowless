@@ -10,11 +10,42 @@ local function frames2rects(hframes, product, screenWidth, screenHeight)
   -- local change (wow-ui-mockup): use the region module's absolute rect (it handles scale and
   -- text-sized FontStrings) instead of re-deriving rects from anchor points here.
   local rects = {}
+  -- local addition (wow-ui-mockup): a Line's endpoints in absolute units.
+  local function linePoint(r, lp)
+    local rel = lp and lp.relativeTo
+    if not rel then
+      return nil
+    end
+    local l, b, w, h = rel:GetScaledRect()
+    if not l then
+      return nil
+    end
+    local p, s = lp.point, r:GetEffectiveScale()
+    local x = p:find('LEFT') and l or p:find('RIGHT') and l + w or l + w / 2
+    local y = p:find('TOP') and b + h or p:find('BOTTOM') and b or b + h / 2
+    return x + lp.x * s, y + lp.y * s
+  end
+  local lines = {}
   for frame in hframes:entries() do
     for r in kidregions(frame) do
-      local left, bottom, width, height = r:GetScaledRect()
-      if left then
-        rects[r] = { bottom = bottom, left = left, right = left + width, top = bottom + height }
+      if r:IsObjectType('Line') then
+        local x1, y1 = linePoint(r, r.lineStart)
+        local x2, y2 = linePoint(r, r.lineEnd)
+        if x1 and x2 then
+          local t = (r.thickness or 1) * r:GetEffectiveScale() / 2
+          lines[r] = { x1 = x1, y1 = y1, x2 = x2, y2 = y2, thickness = t * 2 }
+          rects[r] = {
+            bottom = math.min(y1, y2) - t,
+            left = math.min(x1, x2) - t,
+            right = math.max(x1, x2) + t,
+            top = math.max(y1, y2) + t,
+          }
+        end
+      else
+        local left, bottom, width, height = r:GetScaledRect()
+        if left then
+          rects[r] = { bottom = bottom, left = left, right = left + width, top = bottom + height }
+        end
       end
     end
   end
@@ -62,7 +93,7 @@ local function frames2rects(hframes, product, screenWidth, screenHeight)
             }
           end)() or nil,
           texture = (function()
-            local t = r:IsObjectType('Texture') and r or nil
+            local t = (r:IsObjectType('Texture') or r:IsObjectType('Line')) and r or nil
             return t
               and (function()
                 local drawLayer, drawSubLayer = t:GetDrawLayer()
@@ -95,6 +126,7 @@ local function frames2rects(hframes, product, screenWidth, screenHeight)
                   maskPath = t.maskName,
                   path = t:GetTexture(),
                   rotation = t.rotation, -- local addition (wow-ui-mockup), radians
+                  line = lines[t], -- local addition (wow-ui-mockup): Line endpoints
                   scale = t:GetEffectiveScale(),
                   vertexColor = t.vertexColorR and {
                     blue = t.vertexColorB,

@@ -5203,6 +5203,8 @@ Line:
       - name: thickness
         type: number
     SetEndPoint:
+      impl:
+        uiobjectimpl: Line/SetEndPoint
       inputs:
       - name: relativePoint
         type:
@@ -5226,6 +5228,8 @@ Line:
         type: number
       outputs:
     SetStartPoint:
+      impl:
+        uiobjectimpl: Line/SetStartPoint
       inputs:
       - name: relativePoint
         type:

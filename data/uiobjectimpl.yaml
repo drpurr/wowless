@@ -176,6 +176,14 @@ GameTooltip/SetOwner:
   luafile:
 LayeredRegion/SetVertexColor:
   luafile:
+Line/SetEndPoint:
+  luafile:
+    modules:
+      uiobjects:
+Line/SetStartPoint:
+  luafile:
+    modules:
+      uiobjects:
 MessageFrame/AddMessage:
   luafile:
     modules:

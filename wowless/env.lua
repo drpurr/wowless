@@ -106,12 +106,13 @@ local function init(modules, lite)
     end,
     debugstack = _G.debugstack,
     -- local additions (wow-ui-mockup): drive a frame's mouse state for mockups.
-    runScript = function(frame, name, ...) -- every handler for the script, hooks included
+    -- bubblewrap: these are called from addon (sandbox) code and must run in host mode.
+    runScript = require('wowless.bubblewrap')(function(frame, name, ...) -- every handler, hooks included
       modules.scripts.RunScript(modules.uiobjects.UserData(frame), name, ...)
-    end,
-    setHovered = function(frame, hovered)
+    end),
+    setHovered = require('wowless.bubblewrap')(function(frame, hovered)
       modules.uiobjects.UserData(frame).mockHovered = hovered or nil
-    end,
+    end),
   }
   genv.__wowless = __wowless
   secureenv.__wowless = __wowless
