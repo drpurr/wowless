@@ -119,6 +119,28 @@ local function frames2rects(hframes, product, screenWidth, screenHeight)
       table.insert(frames, {
         name = frame:GetDebugName(),
         highlight = (frame.mockHovered or frame.highlightLocked) or nil, -- local addition (wow-ui-mockup): HIGHLIGHT layer shows
+        clip = (function() -- local addition (wow-ui-mockup): intersection of ancestors' clipChildren rects
+          local box
+          local p = frame:GetParent()
+          while p do
+            if p.clipsChildren then
+              local l, b, w, h = p:GetScaledRect()
+              if l then
+                local r = { left = l, bottom = b, right = l + w, top = b + h }
+                box = box
+                    and {
+                      left = math.max(box.left, r.left),
+                      bottom = math.max(box.bottom, r.bottom),
+                      right = math.min(box.right, r.right),
+                      top = math.min(box.top, r.top),
+                    }
+                  or r
+              end
+            end
+            p = p:GetParent()
+          end
+          return box
+        end)(),
         ancestors = (function() -- local addition (wow-ui-mockup): frames without regions are not dumped
           local t, p = {}, frame:GetParent()
           while p do

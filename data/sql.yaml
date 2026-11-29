@@ -72,6 +72,8 @@ C_Spell.GetSpellName:
   type: lookup
 C_Spell.GetSpellTexture:
   type: lookup
+C_Traits.GetGroupDisplayInfoByTreeID:
+  type: cursor
 C_Traits.GetConfigInfo:
   type: lookup
 C_Traits.GetNodeInfo:

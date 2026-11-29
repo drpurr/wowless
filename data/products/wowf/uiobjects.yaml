@@ -4116,6 +4116,9 @@ Frame:
           stringenum: DrawLayer
       outputs:
     DoesClipChildren:
+      impl:
+        getter:
+        - name: clipsChildren
       inputs:
       outputs:
       - name: clipsChildren
@@ -4629,6 +4632,9 @@ Frame:
         type: number
       outputs:
     SetClipsChildren:
+      impl:
+        setter:
+        - name: clipsChildren
       inputs:
       - name: clipsChildren
         type: boolean

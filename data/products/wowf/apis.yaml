@@ -30607,6 +30607,7 @@ C_Traits.GetEntryInfo:
     type:
       structure: C_Traits.TraitEntryInfo
 C_Traits.GetGroupCurrencyInfo:
+  impl: C_Traits.GetGroupCurrencyInfo
   inputs:
   - name: configID
     type: number
@@ -30619,6 +30620,7 @@ C_Traits.GetGroupCurrencyInfo:
       arrayof:
         structure: C_Traits.GroupCurrencyInfo
 C_Traits.GetGroupDisplayInfoByTreeID:
+  impl: C_Traits.GetGroupDisplayInfoByTreeID
   inputs:
   - name: treeID
     type: number

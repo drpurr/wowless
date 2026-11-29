@@ -239,6 +239,12 @@ C_Spell.GetSpellInfo:
     sqls:
     - C_Spell.GetSpellName
     - C_Spell.GetSpellTexture
+C_Traits.GetGroupCurrencyInfo:
+  impl:
+C_Traits.GetGroupDisplayInfoByTreeID:
+  impl:
+    sqls:
+    - C_Traits.GetGroupDisplayInfoByTreeID
 C_Traits.GetConfigInfo:
   impl:
     modules:

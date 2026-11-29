@@ -661,6 +661,10 @@ return function(
       return { [attr.impl.scope] = v }
     elseif attr.impl.method then
       local fn = assert(obj[attr.impl.method], attr.impl.method)
+      -- local fix (wow-ui-mockup): text= is a global string key, as in the client.
+      if attr.name == 'text' and type(v) == 'string' and type(genv[v]) == 'string' then
+        v = genv[v]
+      end
       if type(v) == 'table' then -- stringlist
         fn(obj, unpack(v))
       else
@@ -693,6 +697,10 @@ return function(
       if tonumber(e.attr.rotation) then -- degrees in XML, radians in SetRotation
         obj:SetRotation(math.rad(tonumber(e.attr.rotation)))
       end
+    end
+    -- local addition (wow-ui-mockup): FontString text= had no impl; it is a global string key.
+    if phase == 'late' and e.attr.text and obj:IsObjectType('fontstring') then
+      obj:SetText(type(genv[e.attr.text]) == 'string' and genv[e.attr.text] or e.attr.text)
     end
     -- local addition (wow-ui-mockup): <NormalFont style="X"/> etc. use font object X.
     if phase == 'middle' and e.attr.style and obj.SetFontObject and genv[e.attr.style] then

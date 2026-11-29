@@ -117,7 +117,7 @@ return function(dirty, loadercfg)
   -- shortcut: |T textures count as one em, no kerning, no word wrap.
   local function measureText(text, file, height)
     local font = file and file ~= '' and loadFont(file)
-    text = text:gsub('|c%x%x%x%x%x%x%x%x', ''):gsub('|r', ''):gsub('|n', '\n'):gsub('|T.-|t', '\1'):gsub('||', '|')
+    text = text:gsub('|c%x%x%x%x%x%x%x%x', ''):gsub('|r', ''):gsub('|n', '\n'):gsub('|T.-|t', '\1'):gsub('|A.-|a', '\1'):gsub('||', '|')
     local widest, lines = 0, 0
     for line in (text .. '\n'):gmatch('([^\n]*)\n') do
       lines = lines + 1

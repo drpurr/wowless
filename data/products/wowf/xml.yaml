@@ -565,6 +565,8 @@ Frame:
         field: isClampedToScreen
       type: boolean
     clipchildren:
+      impl:
+        method: SetClipsChildren
       type: boolean
     debugid:
       type: number
