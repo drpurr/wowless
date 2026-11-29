@@ -691,6 +691,16 @@ return function(
         obj:SetDesaturated(e.attr.desaturated)
       end
     end
+    -- local addition (wow-ui-mockup): <NormalFont style="X"/> etc. use font object X.
+    if phase == 'middle' and e.attr.style and obj.SetFontObject and genv[e.attr.style] then
+      obj:SetFontObject(uiobjects.UserData(genv[e.attr.style]))
+    end
+    -- local addition (wow-ui-mockup): Font font=/height=/outline= had no impl.
+    if phase == 'middle' and obj.SetFont and (e.attr.font or e.attr.height or e.attr.outline) then
+      local file, height, flags = obj:GetFont()
+      local outline = e.attr.outline and ({ NORMAL = 'OUTLINE', THICK = 'THICKOUTLINE', NONE = '' })[e.attr.outline:upper()]
+      obj:SetFont(e.attr.font or file, e.attr.height or height, outline or flags)
+    end
   end
 
   local function implUiobjectType(e)

@@ -1,3 +1,3 @@
-SELECT LuaConstantName
+SELECT LuaConstantName, Color
 FROM
   GlobalColor;

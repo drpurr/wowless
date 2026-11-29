@@ -90,6 +90,34 @@ local function frames2rects(hframes, product, screenWidth, screenHeight)
       if rect and next(rect) and r:IsVisible() then
         local content = {
           string = r:IsObjectType('FontString') and r:GetText() or nil,
+          -- local addition (wow-ui-mockup): what a compositor needs to draw the string.
+          font = r:IsObjectType('FontString') and r:GetText() and (function()
+            -- Button text takes unset values from the button's font object for its state.
+            local function src(key)
+              if r[key] == nil and frame:IsObjectType('Button') and frame:GetFontString() == r then
+                local fo = not frame:IsEnabled() and frame:GetDisabledFontObject() or frame:GetNormalFontObject()
+                return fo or r
+              end
+              return r
+            end
+            local file, height, flags = src('fontState'):GetFont()
+            local red, green, blue, alpha = src('textColor'):GetTextColor()
+            local sx, sy = src('shadowOffset'):GetShadowOffset()
+            local sr, sg, sb, sa = src('shadowColor'):GetShadowColor()
+            return {
+              alpha = r:GetAlpha() * frame:GetEffectiveAlpha(),
+              color = { alpha = alpha, blue = blue, green = green, red = red },
+              drawLayer = (r:GetDrawLayer()),
+              file = file,
+              flags = flags,
+              height = height,
+              justifyH = r:GetJustifyH(),
+              justifyV = r:GetJustifyV(),
+              scale = r:GetEffectiveScale(),
+              shadow = { alpha = sa, blue = sb, green = sg, red = sr, x = sx, y = sy },
+              wordWrap = r:CanWordWrap(),
+            }
+          end)() or nil,
           texture = (function()
             local t = r:IsObjectType('Texture') and r or nil
             return t
@@ -146,6 +174,7 @@ local function frames2rects(hframes, product, screenWidth, screenHeight)
     if next(regions) then
       table.insert(frames, {
         name = frame:GetDebugName(),
+        parent = frame:GetParent() and frame:GetParent():GetDebugName() or nil, -- local addition (wow-ui-mockup)
         regions = regions,
         strata = frame:GetFrameStrata(),
         strataLevel = frame:GetFrameLevel(),

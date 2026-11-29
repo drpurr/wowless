@@ -3419,6 +3419,8 @@ FontInstance:
   inherits:
   methods:
     GetFont:
+      impl:
+        uiobjectimpl: FontInstance/GetFont
       outputs:
       - name: fontName
         type: string
@@ -3463,6 +3465,8 @@ FontInstance:
         type:
           stringenum: JustifyVertical
     GetShadowColor:
+      impl:
+        uiobjectimpl: FontInstance/GetShadowColor
       inputs:
       outputs:
       - name: colorR
@@ -3474,6 +3478,8 @@ FontInstance:
       - name: colorA
         type: number
     GetShadowOffset:
+      impl:
+        uiobjectimpl: FontInstance/GetShadowOffset
       inputs:
       outputs:
       - name: offsetX
@@ -3489,6 +3495,8 @@ FontInstance:
       - name: spacing
         type: number
     GetTextColor:
+      impl:
+        uiobjectimpl: FontInstance/GetTextColor
       inputs:
       mayreturnnothing: true
       outputs:
@@ -3501,6 +3509,8 @@ FontInstance:
       - name: colorA
         type: number
     SetFont:
+      impl:
+        uiobjectimpl: FontInstance/SetFont
     SetFontObject:
       impl:
         uiobjectimpl: FontInstance/SetFontObject
@@ -3536,6 +3546,8 @@ FontInstance:
           stringenum: JustifyVertical
       outputs:
     SetShadowColor:
+      impl:
+        uiobjectimpl: FontInstance/SetShadowColor
       inputs:
       - name: colorR
         type: number
@@ -3548,6 +3560,8 @@ FontInstance:
         type: number
       outputs:
     SetShadowOffset:
+      impl:
+        uiobjectimpl: FontInstance/SetShadowOffset
       inputs:
       - name: offsetX
         type: number
@@ -3563,6 +3577,8 @@ FontInstance:
         type: number
       outputs:
     SetTextColor:
+      impl:
+        uiobjectimpl: FontInstance/SetTextColor
       inputs:
       - name: colorR
         type: number

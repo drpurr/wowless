@@ -51,6 +51,30 @@ EditBox/Enable:
   luafile:
 EditBox/Insert:
   luafile:
+FontInstance/GetFont:
+  moduledelegate:
+    name: fontinstance
+FontInstance/SetFont:
+  moduledelegate:
+    name: fontinstance
+FontInstance/GetTextColor:
+  moduledelegate:
+    name: fontinstance
+FontInstance/SetTextColor:
+  moduledelegate:
+    name: fontinstance
+FontInstance/GetShadowColor:
+  moduledelegate:
+    name: fontinstance
+FontInstance/SetShadowColor:
+  moduledelegate:
+    name: fontinstance
+FontInstance/GetShadowOffset:
+  moduledelegate:
+    name: fontinstance
+FontInstance/SetShadowOffset:
+  moduledelegate:
+    name: fontinstance
 FontInstance/GetFontObject:
   moduledelegate:
     name: fontinstance
