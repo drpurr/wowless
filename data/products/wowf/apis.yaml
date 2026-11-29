@@ -40426,6 +40426,7 @@ math.atan2:
 math.ceil:
   impl: math.ceil
 math.clamp:
+  impl: math.clamp
   inputs:
   - name: value
     type: number
@@ -40451,6 +40452,7 @@ math.fmod:
 math.frexp:
   impl: math.frexp
 math.isfinite:
+  impl: math.isfinite
   inputs:
   - name: value
     type: number
@@ -40458,6 +40460,7 @@ math.isfinite:
   - name: finite
     type: boolean
 math.isinf:
+  impl: math.isinf
   inputs:
   - name: value
     type: number
@@ -40465,6 +40468,7 @@ math.isinf:
   - name: infinite
     type: boolean
 math.isnan:
+  impl: math.isnan
   inputs:
   - name: value
     type: number
@@ -40474,6 +40478,7 @@ math.isnan:
 math.ldexp:
   impl: math.ldexp
 math.lerp:
+  impl: math.lerp
   inputs:
   - name: startValue
     type: number
@@ -40495,6 +40500,7 @@ math.min:
 math.modf:
   impl: math.modf
 math.normalize:
+  impl: math.normalize
   inputs:
   - name: value
     type: number
@@ -40512,6 +40518,7 @@ math.rad:
 math.random:
   impl: math.random
 math.remap:
+  impl: math.remap
   inputs:
   - name: value
     type: number
@@ -40527,6 +40534,7 @@ math.remap:
   - name: remappedValue
     type: number
 math.round:
+  impl: math.round
   inputs:
   - name: value
     type: number
@@ -40537,6 +40545,7 @@ math.round:
   - name: roundedValue
     type: number
 math.saturate:
+  impl: math.saturate
   inputs:
   - name: value
     type: number
@@ -40544,6 +40553,7 @@ math.saturate:
   - name: saturatedValue
     type: number
 math.sign:
+  impl: math.sign
   inputs:
   - name: value
     type: number
@@ -40561,6 +40571,7 @@ math.tan:
 math.tanh:
   impl: math.tanh
 math.wrap:
+  impl: math.wrap
   inputs:
   - name: value
     type: number

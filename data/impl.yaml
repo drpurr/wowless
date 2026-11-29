@@ -492,6 +492,29 @@ loadstring:
   stdlib: loadstring
 loadstring_untainted:
   stdlib: loadstring_untainted
+# local addition (wow-ui-mockup): Forever math extensions had no impl and returned stubs.
+math.clamp:
+  impl:
+math.isfinite:
+  impl:
+math.isinf:
+  impl:
+math.isnan:
+  impl:
+math.lerp:
+  impl:
+math.normalize:
+  impl:
+math.remap:
+  impl:
+math.round:
+  impl:
+math.saturate:
+  impl:
+math.sign:
+  impl:
+math.wrap:
+  impl:
 math.abs:
   stdlib: math.abs
 math.acos:
