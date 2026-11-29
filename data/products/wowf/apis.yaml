@@ -16493,6 +16493,7 @@ C_Item.GetItemIcon:
     nilable: true
     type: number
 C_Item.GetItemIconByID:
+  impl: C_Item.GetItemIconByID
   inputs:
   - name: itemInfo
     type: string
@@ -16684,6 +16685,7 @@ C_Item.GetItemName:
     nilable: true
     type: string
 C_Item.GetItemNameByID:
+  impl: C_Item.GetItemNameByID
   inputs:
   - name: itemInfo
     type: string
@@ -17058,6 +17060,7 @@ C_Item.IsItemDataCached:
   - name: isCached
     type: boolean
 C_Item.IsItemDataCachedByID:
+  impl: C_Item.IsItemDataCachedByID
   inputs:
   - name: itemInfo
     type: string

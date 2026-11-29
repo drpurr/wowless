@@ -110,6 +110,11 @@ local function init(modules, lite)
     runScript = require('wowless.bubblewrap')(function(frame, name, ...) -- every handler, hooks included
       modules.scripts.RunScript(modules.uiobjects.UserData(frame), name, ...)
     end),
+    -- Blizzard code runs in the secure environment: mockup profiles set a global in both.
+    setGlobal = function(name, value)
+      genv[name] = value
+      secureenv[name] = value
+    end,
     setHovered = require('wowless.bubblewrap')(function(frame, hovered)
       modules.uiobjects.UserData(frame).mockHovered = hovered or nil
     end),

@@ -31,6 +31,65 @@ local function factory(theProduct)
     return db
   end
 
+  -- local addition (wow-ui-mockup): CSV fallback for db2s tools/db2.lua cannot parse (offset-map tables such as
+  -- ItemSparse). extracts/<product>/db2/<Table>.csv (e.g. from wago.tools) is read by column name; columns the CSV
+  -- lacks stay NULL.
+  local function csvRows(text)
+    local rows, row, field, i, n, quoted = {}, {}, {}, 1, #text, false
+    while i <= n do
+      local c = text:sub(i, i)
+      if quoted then
+        if c == '"' and text:sub(i + 1, i + 1) == '"' then
+          table.insert(field, '"')
+          i = i + 1
+        elseif c == '"' then
+          quoted = false
+        else
+          table.insert(field, c)
+        end
+      elseif c == '"' then
+        quoted = true
+      elseif c == ',' then
+        table.insert(row, table.concat(field))
+        field = {}
+      elseif c == '\n' then
+        table.insert(row, (table.concat(field):gsub('\r$', '')))
+        table.insert(rows, row)
+        row, field = {}, {}
+      else
+        table.insert(field, c)
+      end
+      i = i + 1
+    end
+    if #field > 0 or #row > 0 then
+      table.insert(row, table.concat(field))
+      table.insert(rows, row)
+    end
+    return rows
+  end
+
+  local function csvInserts(k, v, text, dbinit)
+    local rows = csvRows(text)
+    local index = {}
+    for i, name in ipairs(rows[1] or {}) do
+      index[name] = i
+    end
+    for r = 2, #rows do
+      local row, values = rows[r], {}
+      for _, f in ipairs(v) do
+        local cell = index[f.name] and row[index[f.name]]
+        if cell == nil or cell == '' and f.type ~= 'string' and f.type ~= 'locstring' then
+          table.insert(values, 'NULL')
+        elseif f.type == 'string' or f.type == 'locstring' then
+          table.insert(values, '\'' .. sqlquote(cell) .. '\'')
+        else
+          table.insert(values, tostring(tonumber(cell) or 'NULL'))
+        end
+      end
+      table.insert(dbinit, ('INSERT INTO %s VALUES (%s)'):format(k, table.concat(values, ',')))
+    end
+  end
+
   local function populate(db)
     local dbinit = { 'BEGIN' }
     for k, v in pairs(defs) do
@@ -59,7 +118,12 @@ local function factory(theProduct)
         end
       end)
       if not success then
-        error('failed to populate ' .. k .. ': ' .. msg)
+        local csv = require('pl.file').read(('extracts/%s/db2/%s.csv'):format(theProduct, k))
+        if not csv then
+          error('failed to populate ' .. k .. ': ' .. msg)
+        end
+        print(('%s: db2 not parseable (%s); using %s.csv'):format(k, msg:match('[^\n]*'), k))
+        csvInserts(k, v, csv, dbinit)
       end
     end
     table.insert(dbinit, 'COMMIT')

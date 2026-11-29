@@ -1,3 +1,15 @@
+C_Item.GetItemIconByID:
+  impl:
+    sqls:
+    - C_Item.ItemByID
+C_Item.GetItemNameByID:
+  impl:
+    sqls:
+    - C_Item.ItemByID
+C_Item.IsItemDataCachedByID:
+  impl:
+    sqls:
+    - C_Item.ItemByID
 C_StringUtil.EscapeLuaFormatString:
   impl:
 C_StringUtil.EscapeLuaPatterns:

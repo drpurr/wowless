@@ -49,6 +49,33 @@ local function frames2rects(hframes, product, screenWidth, screenHeight)
       end
     end
   end
+  -- local addition (wow-ui-mockup): a StatusBar's fill texture covers only (value - min) / (max - min) of the bar
+  local fills = {}
+  for frame in hframes:entries() do
+    local bar = frame:IsObjectType('StatusBar') and frame.statusBarTexture
+    local rect = bar and rects[bar]
+    if rect then
+      local lo, hi = frame.min or 0, frame.max or 1
+      local f = hi > lo and math.max(0, math.min(1, ((frame.value or 0) - lo) / (hi - lo))) or 0
+      local vertical, reverse = frame.orientation == 'VERTICAL', frame.reverseFill
+      if vertical then
+        local h = (rect.top - rect.bottom) * f
+        if reverse then
+          rect.bottom = rect.top - h
+        else
+          rect.top = rect.bottom + h
+        end
+      else
+        local w = (rect.right - rect.left) * f
+        if reverse then
+          rect.left = rect.right - w
+        else
+          rect.right = rect.left + w
+        end
+      end
+      fills[bar] = { f = f, vertical = vertical, reverse = reverse }
+    end
+  end
   local frames = {}
   for frame in hframes:entries() do
     local regions = {}
@@ -127,6 +154,7 @@ local function frames2rects(hframes, product, screenWidth, screenHeight)
                   path = t:GetTexture(),
                   rotation = t.rotation, -- local addition (wow-ui-mockup), radians
                   line = lines[t], -- local addition (wow-ui-mockup): Line endpoints
+                  fill = fills[t], -- local addition (wow-ui-mockup): StatusBar fill fraction (texcoords follow)
                   scale = t:GetEffectiveScale(),
                   vertexColor = t.vertexColorR and {
                     blue = t.vertexColorB,

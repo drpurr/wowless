@@ -1,21 +1,23 @@
 local dataSql, milestonesCursor = ...
--- local addition (wow-ui-mockup): 1..maxLevel; reward levels are milestones, the last is the capstone.
+-- local addition (wow-ui-mockup): Forever's Legacy track lists only the levels that grant a reward
+-- (in game: cards 15 / 25 / 40 / 55 only), each a milestone; the last is the capstone.
 return function(factionID)
   local _, _, maxLevel = dataSql(factionID)
   if not maxLevel then
     return {}
   end
-  local milestones = {}
+  local levels = {}
   for level in milestonesCursor(factionID) do
-    milestones[level] = true
+    table.insert(levels, level)
   end
+  table.sort(levels)
   local t = {}
-  for level = 1, maxLevel do
+  for _, level in ipairs(levels) do
     table.insert(t, {
       factionID = factionID,
       level = level,
       locked = level > 1,
-      isMilestone = milestones[level] or false,
+      isMilestone = true,
       isCapstone = level == maxLevel,
     })
   end

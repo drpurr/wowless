@@ -12,7 +12,7 @@ SELECT
   r.TransmogIllusionID AS 'transmogIllusionSourceID',
   r.TransmogSetID AS 'transmogSetID',
   r.UiOrder AS 'uiOrder',
-  CASE WHEN r.ItemID != 0 THEN r.ItemID END AS itemID
+  r.ItemID AS itemID
 FROM RenownRewards AS r
 INNER JOIN Covenant AS c ON r.CovenantID = c.ID
 WHERE c.FactionID = ?1 AND r.Level = ?2
