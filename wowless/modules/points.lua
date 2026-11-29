@@ -180,6 +180,12 @@ return function(datalua, dirty, env, log, platform, uiobjects)
     if not validPoints[upoint] then
       error(badpointErr:format(r:GetObjectType(), point), 0)
     end
+    -- local fix (wow-ui-mockup): SetPoint(point, x, y) is relative to the parent, not the screen.
+    if type((...)) == 'number' then
+      local x, y = ...
+      SetPointInternal(r, upoint, resolveRelativeTo(r, 'SetPoint'), upoint, x, y or 0)
+      return
+    end
     local relativeTo = resolveRelativeTo(r, 'SetPoint', ...)
     local relativePoint = upoint
     local x, y = 0, 0

@@ -7,4 +7,6 @@ return function(self, state, locked)
   setShown(self.disabledTexture, state == 'DISABLED')
   setShown(self.normalTexture, state == 'NORMAL')
   setShown(self.pushedTexture, state == 'PUSHED')
+  -- local fix (wow-ui-mockup): checked art follows the enabled state.
+  setShown(self.disabledCheckedTexture, self.checked and state == 'DISABLED')
 end

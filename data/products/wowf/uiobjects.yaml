@@ -1654,6 +1654,7 @@ CheckButton:
       impl:
         settexture:
           field: disabledCheckedTexture
+          shown: self.checked and self.buttonState == 'DISABLED'
       inputs:
       - name: asset
         type: TextureAsset
@@ -9227,6 +9228,9 @@ TextureBase:
         type: number
       outputs:
     SetRotation:
+      impl: # local addition (wow-ui-mockup); GetRotation stays a stub (its vector2 output)
+        setter:
+        - name: rotation
       inputs:
       - name: radians
         type: number

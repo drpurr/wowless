@@ -293,7 +293,14 @@ local uiobjectimplmakers = {
       table.insert(t, impl.extra)
       table.insert(t, ';')
     end
-    table.insert(t, 'end self.')
+    -- local fix (wow-ui-mockup): a replaced state texture (derived template's <NormalTexture>) stops drawing.
+    table.insert(t, 'end if self.')
+    table.insert(t, impl.field)
+    table.insert(t, ' and self.')
+    table.insert(t, impl.field)
+    table.insert(t, '~=t then self.')
+    table.insert(t, impl.field)
+    table.insert(t, ':Hide()end self.')
     table.insert(t, impl.field)
     table.insert(t, '=t;')
     if impl['return'] then

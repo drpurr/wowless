@@ -1531,6 +1531,8 @@ Texture:
       type: boolean
     snaptopixelgrid:
       type: boolean
+    rotation: # local addition (wow-ui-mockup): degrees
+      type: number
     texelsnappingbias:
       impl:
         field: texelSnappingBias

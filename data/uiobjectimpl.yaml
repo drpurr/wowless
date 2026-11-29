@@ -29,6 +29,8 @@ Button/SetDisabledAtlas:
   luafile:
 Button/SetEnabled:
   luafile:
+    modules:
+      scripts:
 Button/SetFontString:
   luafile:
     modules:

@@ -690,6 +690,9 @@ return function(
       if e.attr.desaturated ~= nil then
         obj:SetDesaturated(e.attr.desaturated)
       end
+      if tonumber(e.attr.rotation) then -- degrees in XML, radians in SetRotation
+        obj:SetRotation(math.rad(tonumber(e.attr.rotation)))
+      end
     end
     -- local addition (wow-ui-mockup): <NormalFont style="X"/> etc. use font object X.
     if phase == 'middle' and e.attr.style and obj.SetFontObject and genv[e.attr.style] then

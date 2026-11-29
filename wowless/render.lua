@@ -112,6 +112,13 @@ local function frames2rects(hframes, product, screenWidth, screenHeight)
               flags = flags,
               height = height,
               justifyH = r:GetJustifyH(),
+              points = (function() -- text-sized strings have degenerate rects; the anchor places them
+                local t = {}
+                for i = 1, r:GetNumPoints() do
+                  table.insert(t, (r:GetPoint(i)))
+                end
+                return t
+              end)(),
               justifyV = r:GetJustifyV(),
               scale = r:GetEffectiveScale(),
               shadow = { alpha = sa, blue = sb, green = sg, red = sr, x = sx, y = sy },
@@ -151,6 +158,7 @@ local function frames2rects(hframes, product, screenWidth, screenHeight)
                   horizTile = t:GetHorizTile(),
                   maskPath = t.maskName,
                   path = t:GetTexture(),
+                  rotation = t.rotation, -- local addition (wow-ui-mockup), radians
                   scale = t:GetEffectiveScale(),
                   vertexColor = t.vertexColorR and {
                     blue = t.vertexColorB,
@@ -174,7 +182,14 @@ local function frames2rects(hframes, product, screenWidth, screenHeight)
     if next(regions) then
       table.insert(frames, {
         name = frame:GetDebugName(),
-        parent = frame:GetParent() and frame:GetParent():GetDebugName() or nil, -- local addition (wow-ui-mockup)
+        ancestors = (function() -- local addition (wow-ui-mockup): frames without regions are not dumped
+          local t, p = {}, frame:GetParent()
+          while p do
+            table.insert(t, p:GetDebugName())
+            p = p:GetParent()
+          end
+          return t
+        end)(),
         regions = regions,
         strata = frame:GetFrameStrata(),
         strataLevel = frame:GetFrameLevel(),

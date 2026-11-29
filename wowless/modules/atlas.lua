@@ -12,21 +12,24 @@ return function(env)
     committedRight,
     committedTop,
     overrideHeight,
-    overrideWidth
+    overrideWidth,
+    memberCanvas
   )
+    -- local change (wow-ui-mockup): members on canvas 2 are 2x art, half size in UI units.
+    local div = memberCanvas == 2 and 2 or 1
     if atlasHeight then
       return {
         bottomTexCoord = committedBottom / atlasHeight,
         elementName = elementName,
         file = fileDataID,
-        height = overrideHeight ~= 0 and overrideHeight or committedBottom - committedTop,
+        height = overrideHeight ~= 0 and overrideHeight or (committedBottom - committedTop) / div,
         leftTexCoord = committedLeft / atlasWidth,
         rawSize = env.mixin({ x = 0, y = 0 }, 'Vector2DMixin'), -- TODO implement
         rightTexCoord = committedRight / atlasWidth,
         tilesHorizontally = band(committedFlags, 0x4) ~= 0,
         tilesVertically = band(committedFlags, 0x2) ~= 0,
         topTexCoord = committedTop / atlasHeight,
-        width = overrideWidth ~= 0 and overrideWidth or committedRight - committedLeft,
+        width = overrideWidth ~= 0 and overrideWidth or (committedRight - committedLeft) / div,
       }
     end
   end
