@@ -1,3 +1,94 @@
+C_StringUtil.EscapeLuaFormatString:
+  impl:
+C_StringUtil.EscapeLuaPatterns:
+  impl:
+C_StringUtil.FloorToNearestString:
+  impl:
+C_StringUtil.RoundToNearestString:
+  impl:
+C_StringUtil.WrapString:
+  impl:
+string.concat:
+  impl:
+string.contains:
+  impl:
+string.endswith:
+  impl:
+string.ltrim:
+  impl:
+string.rtrim:
+  impl:
+string.startswith:
+  impl:
+table.create:
+  impl:
+table.freeze:
+  impl:
+table.indexof:
+  impl:
+table.isempty:
+  impl:
+table.isfrozen:
+  impl:
+table.removeunordered:
+  impl:
+table.removevalue:
+  impl:
+table.values:
+  impl:
+GetFilteredAchievementID:
+  impl:
+    sqls:
+    - Achievement.All
+GetNumFilteredAchievements:
+  impl:
+    sqls:
+    - Achievement.All
+C_AchievementInfo.IsValidAchievement:
+  impl:
+    sqls:
+    - Achievement.Info
+GetAchievementCategory:
+  impl:
+    sqls:
+    - Achievement.Info
+GetAchievementCriteriaInfo:
+  impl:
+    sqls:
+    - Achievement.Criteria
+GetAchievementInfo:
+  impl:
+    sqls:
+    - Achievement.InCategory
+    - Achievement.Info
+GetAchievementNumCriteria:
+  impl:
+    sqls:
+    - Achievement.Criteria
+GetCategoryAchievementPoints:
+  impl:
+GetCategoryInfo:
+  impl:
+    sqls:
+    - Achievement.Category
+GetCategoryList:
+  impl:
+    sqls:
+    - Achievement.Categories
+GetCategoryNumAchievements:
+  impl:
+    sqls:
+    - Achievement.InCategory
+GetGuildCategoryList:
+  impl:
+GetLatestCompletedAchievements:
+  impl:
+GetStatisticsCategoryList:
+  impl:
+    sqls:
+    - Achievement.Categories
+GetTotalAchievementPoints:
+  impl:
 assert:
   stdlib: assert
 bit.arshift:
@@ -245,6 +336,25 @@ C_Traits.GetGroupDisplayInfoByTreeID:
   impl:
     sqls:
     - C_Traits.GetGroupDisplayInfoByTreeID
+C_MajorFactions.GetCurrentRenownLevel:
+  impl:
+C_MajorFactions.GetMajorFactionData:
+  impl:
+    sqls:
+    - C_MajorFactions.GetMajorFactionData
+C_MajorFactions.GetRenownLevels:
+  impl:
+    sqls:
+    - C_MajorFactions.GetMajorFactionData
+    - C_MajorFactions.GetRenownLevels
+C_MajorFactions.GetRenownRewardsForLevel:
+  impl:
+    sqls:
+    - C_MajorFactions.GetRenownRewardsForLevel
+C_MajorFactions.IsMajorFactionHiddenFromExpansionPage:
+  impl:
+C_Traits.GetConfigIDByTreeID:
+  impl:
 C_Traits.GetConfigInfo:
   impl:
     modules:

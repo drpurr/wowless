@@ -365,6 +365,7 @@ C_AchievementInfo.IsGuildAchievement:
   - name: isGuild
     type: boolean
 C_AchievementInfo.IsValidAchievement:
+  impl: C_AchievementInfo.IsValidAchievement
   inputs:
   - name: achievementId
     type: number
@@ -18781,6 +18782,7 @@ C_Mail.SetOpeningAll:
     type: boolean
   outputs:
 C_MajorFactions.GetCurrentRenownLevel:
+  impl: C_MajorFactions.GetCurrentRenownLevel
   inputs:
   - name: majorFactionID
     type: number
@@ -18788,6 +18790,7 @@ C_MajorFactions.GetCurrentRenownLevel:
   - name: level
     type: number
 C_MajorFactions.GetMajorFactionData:
+  impl: C_MajorFactions.GetMajorFactionData
   inputs:
   - name: majorFactionID
     type: number
@@ -18824,6 +18827,7 @@ C_MajorFactions.GetMajorFactionRenownInfo:
     type:
       structure: C_MajorFactions.MajorFactionRenownInfo
 C_MajorFactions.GetRenownLevels:
+  impl: C_MajorFactions.GetRenownLevels
   inputs:
   - name: majorFactionID
     type: number
@@ -18838,6 +18842,7 @@ C_MajorFactions.GetRenownNPCFactionID:
   - name: renownNPCFactionID
     type: number
 C_MajorFactions.GetRenownRewardsForLevel:
+  impl: C_MajorFactions.GetRenownRewardsForLevel
   inputs:
   - name: majorFactionID
     type: number
@@ -18865,6 +18870,7 @@ C_MajorFactions.HasMaximumRenown:
   - name: hasMaxRenown
     type: boolean
 C_MajorFactions.IsMajorFactionHiddenFromExpansionPage:
+  impl: C_MajorFactions.IsMajorFactionHiddenFromExpansionPage
   inputs:
   - name: majorFactionID
     type: number
@@ -27847,6 +27853,7 @@ C_StringUtil.EscapeDecimalNonPrintables:
   - name: escapedText
     type: string
 C_StringUtil.EscapeLuaFormatString:
+  impl: C_StringUtil.EscapeLuaFormatString
   inputs:
   - name: text
     type: string
@@ -27854,6 +27861,7 @@ C_StringUtil.EscapeLuaFormatString:
   - name: escapedText
     type: string
 C_StringUtil.EscapeLuaPatterns:
+  impl: C_StringUtil.EscapeLuaPatterns
   inputs:
   - name: text
     type: string
@@ -27868,6 +27876,7 @@ C_StringUtil.EscapeQuotedCodes:
   - name: escaped
     type: string
 C_StringUtil.FloorToNearestString:
+  impl: C_StringUtil.FloorToNearestString
   inputs:
   - name: number
     type: number
@@ -27894,6 +27903,7 @@ C_StringUtil.RemoveContiguousSpaces:
   - name: trimmedText
     type: string
 C_StringUtil.RoundToNearestString:
+  impl: C_StringUtil.RoundToNearestString
   inputs:
   - name: number
     type: number
@@ -27937,6 +27947,7 @@ C_StringUtil.TruncateWhenZero:
   - name: text
     type: string
 C_StringUtil.WrapString:
+  impl: C_StringUtil.WrapString
   inputs:
   - name: infix
     type: string
@@ -30549,6 +30560,7 @@ C_Traits.GetConfigIDBySystemID:
   - name: configID
     type: number
 C_Traits.GetConfigIDByTreeID:
+  impl: C_Traits.GetConfigIDByTreeID
   inputs:
   - name: treeID
     type: number
@@ -35554,8 +35566,14 @@ GetAccountExpansionLevel:
   - name: expansionLevel
     type: number
 GetAchievementCategory:
+  impl: GetAchievementCategory
+  inputs:
+  - type: number
+  outputs:
+  - type: number
 GetAchievementComparisonInfo:
 GetAchievementCriteriaInfo:
+  impl: GetAchievementCriteriaInfo
   inputs:
   - name: achievementID
     type: number
@@ -35597,6 +35615,8 @@ GetAchievementCriteriaInfoByID:
   - type: number
 GetAchievementGuildRep:
 GetAchievementInfo:
+  impl: GetAchievementInfo
+  mayreturnnothing: true
   inputs:
   - type: number
   - nilable: true
@@ -35619,6 +35639,7 @@ GetAchievementInfo:
   - type: boolean
 GetAchievementLink:
 GetAchievementNumCriteria:
+  impl: GetAchievementNumCriteria
   inputs:
   - name: achievementID
     type: number
@@ -35985,6 +36006,7 @@ GetCameraFOVDefaults:
     type: number
 GetCameraZoom:
 GetCategoryAchievementPoints:
+  impl: GetCategoryAchievementPoints
   inputs:
   - name: categoryID
     type: number
@@ -35994,6 +36016,7 @@ GetCategoryAchievementPoints:
   - name: value
     type: number
 GetCategoryInfo:
+  impl: GetCategoryInfo
   inputs:
   - type: number
   outputs:
@@ -36001,9 +36024,19 @@ GetCategoryInfo:
   - type: number
   - type: number
 GetCategoryList:
+  impl: GetCategoryList
   outputs:
   - type: table
 GetCategoryNumAchievements:
+  impl: GetCategoryNumAchievements
+  inputs:
+  - type: number
+  - nilable: true
+    type: boolean
+  outputs:
+  - type: number
+  - type: number
+  - type: number
 GetCemeteryPreference:
   inputs:
   outputs:
@@ -36458,6 +36491,12 @@ GetFileStreamingStatus:
     stub: 0
     type: number
 GetFilteredAchievementID:
+  impl: GetFilteredAchievementID
+  inputs:
+  - type: number
+  mayreturnnothing: true
+  outputs:
+  - type: number
 GetFlexRaidDungeonInfo:
 GetFlyoutID:
 GetFlyoutInfo:
@@ -36683,6 +36722,9 @@ GetGuildBankWithdrawMoney:
   - name: value
     type: number
 GetGuildCategoryList:
+  impl: GetGuildCategoryList
+  outputs:
+  - type: table
 GetGuildChallengeInfo:
   inputs:
   - name: index
@@ -36999,6 +37041,8 @@ GetJailersTowerLevel:
 GetJournalInfoForSpellConfirmation:
 GetLanguageByIndex:
 GetLatestCompletedAchievements:
+  impl: GetLatestCompletedAchievements
+  mayreturnnothing: true
 GetLatestCompletedComparisonAchievements:
 GetLatestThreeSenders:
 GetLatestUpdatedComparisonStats:
@@ -37783,6 +37827,9 @@ GetNumExpansions:
   - name: numExpansions
     type: number
 GetNumFilteredAchievements:
+  impl: GetNumFilteredAchievements
+  outputs:
+  - type: number
 GetNumFlexRaidDungeons:
 GetNumFlyouts:
 GetNumGroupChannels:
@@ -38948,6 +38995,9 @@ GetSpellPenetration:
 GetSpellsForCharacterUpgradeTier:
 GetStatistic:
 GetStatisticsCategoryList:
+  impl: GetStatisticsCategoryList
+  outputs:
+  - type: table
 GetStringFromModifiers:
   inputs:
   - name: modifiers
@@ -39084,6 +39134,7 @@ GetTitleText:
   - name: titleText
     type: string
 GetTotalAchievementPoints:
+  impl: GetTotalAchievementPoints
   inputs:
   outputs:
   - name: points
@@ -41690,7 +41741,9 @@ string.byte:
 string.char:
   impl: string.char
 string.concat:
+  impl: string.concat
 string.contains:
+  impl: string.contains
   inputs:
   - name: str
     type: string
@@ -41700,6 +41753,7 @@ string.contains:
   - name: contains
     type: boolean
 string.endswith:
+  impl: string.endswith
   inputs:
   - name: str
     type: string
@@ -41725,6 +41779,7 @@ string.len:
 string.lower:
   impl: string.lower
 string.ltrim:
+  impl: string.ltrim
   inputs:
   - name: str
     type: string
@@ -41741,6 +41796,7 @@ string.rep:
 string.reverse:
   impl: string.reverse
 string.rtrim:
+  impl: string.rtrim
   inputs:
   - name: str
     type: string
@@ -41753,6 +41809,7 @@ string.rtrim:
 string.split:
   impl: string.split
 string.startswith:
+  impl: string.startswith
   inputs:
   - name: str
     type: string
@@ -41822,6 +41879,7 @@ table.count:
   - name: count
     type: number
 table.create:
+  impl: table.create
   inputs:
   - name: arraySizeHint
     type: number
@@ -41836,6 +41894,7 @@ table.foreach:
 table.foreachi:
   impl: table.foreachi
 table.freeze:
+  impl: table.freeze
   inputs:
   - name: table
     type: table
@@ -41858,6 +41917,7 @@ table.getcountinfo:
 table.getn:
   impl: table.getn
 table.indexof:
+  impl: table.indexof
   inputs:
   - name: table
     type: table
@@ -41871,6 +41931,7 @@ table.indexof:
 table.insert:
   impl: table.insert
 table.isempty:
+  impl: table.isempty
   inputs:
   - name: table
     type: table
@@ -41878,6 +41939,7 @@ table.isempty:
   - name: empty
     type: boolean
 table.isfrozen:
+  impl: table.isfrozen
   inputs:
   - name: table
     type: table
@@ -41899,6 +41961,7 @@ table.remove:
 table.removemulti:
   impl: table.removemulti
 table.removeunordered:
+  impl: table.removeunordered
   inputs:
   - name: table
     type: table
@@ -41910,6 +41973,7 @@ table.removeunordered:
     nilable: true
     type: any
 table.removevalue:
+  impl: table.removevalue
   inputs:
   - name: table
     type: table
@@ -41924,6 +41988,7 @@ table.setn:
 table.sort:
   impl: table.sort
 table.values:
+  impl: table.values
   inputs:
   - name: table
     type: table

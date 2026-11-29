@@ -4,7 +4,7 @@ return function(_, treeID)
   local t = {}
   for currencyID in cursor(treeID) do
     local quantity = #t == 0 and math.max(0, units.player.level - 9) or 0
-    table.insert(t, { traitCurrencyID = currencyID, quantity = quantity, maxQuantity = quantity, spent = 0 })
+    table.insert(t, { traitCurrencyID = currencyID, quantity = quantity, maxQuantity = quantity, spent = 0, spentInTree = 0 })
   end
   return t
 end

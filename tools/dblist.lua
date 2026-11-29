@@ -16,7 +16,7 @@ local function dblist(product)
     local db = require('wowless.sqlite').open_memory()
     local tables = {}
     while not db:prepare(sqltext) do
-      local t = db:errmsg():match('^no such table: (%a+)$')
+      local t = db:errmsg():match('^no such table: ([%w_]+)$') -- local fix (wow-ui-mockup): names with _ (Achievement_Category)
       if t then
         tables[t] = {}
         assert(db:exec('CREATE TABLE ' .. t .. ' (moo INTEGER)') == 0)

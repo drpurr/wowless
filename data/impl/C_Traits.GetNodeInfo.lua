@@ -2,7 +2,8 @@ local datalua, talents, units, baseSql, entriesSqlCursor, edgesSqlCursor, groups
 return function(configID, nodeID)
   -- TODO mix in the state to determine the state dependent fields
 
-  local returnPlayerData = (configID == talents.activeConfigID)
+  -- local change (wow-ui-mockup): system-tree configs (2000000 + treeID) read like the player's own
+  local returnPlayerData = (configID == talents.activeConfigID) or (type(configID) == 'number' and configID > 2000000)
   local returnInspectData = (configID == datalua.globals.Constants.TraitConsts.VIEW_TRAIT_CONFIG_ID)
 
   local player = units.player

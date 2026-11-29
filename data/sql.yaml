@@ -1,3 +1,15 @@
+Achievement.All:
+  type: cursor
+Achievement.Categories:
+  type: cursor
+Achievement.Category:
+  type: lookup
+Achievement.Criteria:
+  type: cursor
+Achievement.InCategory:
+  type: cursor
+Achievement.Info:
+  type: lookup
 C_AuctionHouse.GetAuctionItemSubClasses:
   indexes:
     ItemSubClass: ClassID
@@ -73,6 +85,13 @@ C_Spell.GetSpellName:
 C_Spell.GetSpellTexture:
   type: lookup
 C_Traits.GetGroupDisplayInfoByTreeID:
+  type: cursor
+C_MajorFactions.GetMajorFactionData:
+  type: lookup
+C_MajorFactions.GetRenownLevels:
+  type: cursor
+C_MajorFactions.GetRenownRewardsForLevel:
+  table: true
   type: cursor
 C_Traits.GetConfigInfo:
   type: lookup
