@@ -10,7 +10,7 @@ return function(datalua)
     name = 'Unitname',
     race = 2, -- Orc
     sex = 2, -- Male
-    spec = 71, -- Arms
+    spec = cfg.spec or 71, -- Arms; per-product override in config.yaml modules.units.spec
   }
   return {
     GetLootSpecialization = function()

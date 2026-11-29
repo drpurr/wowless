@@ -89,6 +89,7 @@ modules:
     rawset: true
   units:
     lastnames: true
+    spec: 1491 # local addition (wow-ui-mockup): Forever has one spec per class (Warrior)
 runner:
   implicitgodframes: true
   skip_bindings:
