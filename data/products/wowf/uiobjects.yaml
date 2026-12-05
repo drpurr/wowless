@@ -3896,6 +3896,9 @@ Frame:
       type: table
     children:
       type: hlist
+    clipsChildren:
+      init: false
+      type: boolean
     dontSavePosition:
       init: false
       type: boolean
