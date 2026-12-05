@@ -1,12 +1,4 @@
-local function kidregions(r)
-  return coroutine.wrap(function()
-    for kid in r.regions:entries() do
-      coroutine.yield(kid)
-    end
-  end)
-end
-
-local function frames2rects(hframes, product, screenWidth, screenHeight)
+local function frames2rects(hframes, product, screenWidth, screenHeight, visibleOnly)
   -- local change (wow-ui-mockup): use the region module's absolute rect (it handles scale and
   -- text-sized FontStrings) instead of re-deriving rects from anchor points here.
   local rects = {}
@@ -27,24 +19,27 @@ local function frames2rects(hframes, product, screenWidth, screenHeight)
   end
   local lines = {}
   for frame in hframes:entries() do
-    for r in kidregions(frame) do
-      if r:IsObjectType('Line') then
-        local x1, y1 = linePoint(r, r.lineStart)
-        local x2, y2 = linePoint(r, r.lineEnd)
-        if x1 and x2 then
-          local t = (r.thickness or 1) * r:GetEffectiveScale() / 2
-          lines[r] = { x1 = x1, y1 = y1, x2 = x2, y2 = y2, thickness = t * 2 }
-          rects[r] = {
-            bottom = math.min(y1, y2) - t,
-            left = math.min(x1, x2) - t,
-            right = math.max(x1, x2) + t,
-            top = math.max(y1, y2) + t,
-          }
-        end
-      else
-        local left, bottom, width, height = r:GetScaledRect()
-        if left then
-          rects[r] = { bottom = bottom, left = left, right = left + width, top = bottom + height }
+    for r in frame.regions:entries() do
+      -- local addition (wow-ui-mockup): the snapshot dump only emits visible regions.
+      if not visibleOnly or r:IsVisible() then
+        if r:IsObjectType('Line') then
+          local x1, y1 = linePoint(r, r.lineStart)
+          local x2, y2 = linePoint(r, r.lineEnd)
+          if x1 and x2 then
+            local t = (r.thickness or 1) * r:GetEffectiveScale() / 2
+            lines[r] = { x1 = x1, y1 = y1, x2 = x2, y2 = y2, thickness = t * 2 }
+            rects[r] = {
+              bottom = math.min(y1, y2) - t,
+              left = math.min(x1, x2) - t,
+              right = math.max(x1, x2) + t,
+              top = math.max(y1, y2) + t,
+            }
+          end
+        else
+          local left, bottom, width, height = r:GetScaledRect()
+          if left then
+            rects[r] = { bottom = bottom, left = left, right = left + width, top = bottom + height }
+          end
         end
       end
     end
@@ -79,7 +74,7 @@ local function frames2rects(hframes, product, screenWidth, screenHeight)
   local frames = {}
   for frame in hframes:entries() do
     local regions = {}
-    for r in kidregions(frame) do
+    for r in frame.regions:entries() do
       local rect = rects[r]
       if rect and next(rect) and r:IsVisible() then
         local content = {
@@ -178,7 +173,8 @@ local function frames2rects(hframes, product, screenWidth, screenHeight)
     if next(regions) then
       table.insert(frames, {
         name = frame:GetDebugName(),
-        highlight = (frame.mockHovered or frame.highlightLocked) or nil, -- local addition (wow-ui-mockup): HIGHLIGHT layer shows
+        -- local addition (wow-ui-mockup): HIGHLIGHT layer shows.
+        highlight = (frame.mockHovered or frame.highlightLocked) or nil,
         clip = (function() -- local addition (wow-ui-mockup): intersection of ancestors' clipChildren rects
           local box
           local p = frame:GetParent()

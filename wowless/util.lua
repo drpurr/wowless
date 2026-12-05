@@ -9,7 +9,7 @@ local function getfiles(d)
   return t
 end
 
-local readfile = (function()
+local readfile, resetFileCache = (function()
   local lfs = require('lfs')
   local function dirtab(dir, t)
     for f in lfs.dir(dir .. '/') do
@@ -27,8 +27,13 @@ local readfile = (function()
   end
   local path = require('path')
   local rootdir = path.currentdir():match('^(%a:)') or ''
-  local cache = {}
-  dirtab(rootdir, cache)
+  local cache
+  -- local addition (wow-ui-mockup): a request may name a directory created after the snapshot.
+  local function reset()
+    cache = {}
+    dirtab(rootdir, cache)
+  end
+  reset()
   local function resolve(p)
     local c = cache
     local dd = ''
@@ -62,7 +67,7 @@ local readfile = (function()
   return function(filename)
     local fullname = path.normalize(path.join(path.currentdir(), filename))
     return getContent(resolve(fullname:lower()))
-  end
+  end, reset
 end)()
 
 local function tget(t, s)
@@ -91,6 +96,7 @@ return {
   getfiles = getfiles,
   mixin = mixin,
   readfile = readfile,
+  resetFileCache = resetFileCache,
   tget = tget,
   tset = tset,
 }

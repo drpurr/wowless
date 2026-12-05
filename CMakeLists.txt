@@ -997,12 +997,14 @@ target_sources(
           wowless/stubs.cpp
           wowless/uiobject.c)
 
+# local addition (wow-ui-mockup): link the JSON request codec into the runners.
 add_lua_executable(
   wowless
   ${CMAKE_CURRENT_SOURCE_DIR}/wowless.lua
   argparse
   ${dataluas}
   date
+  luacjson
   luaexpat
   minheap
   penlight
@@ -1028,6 +1030,7 @@ foreach(product ${products})
     argparse
     datalua_${product}
     date
+    luacjson
     luaexpat
     minheap
     penlight
@@ -1249,6 +1252,8 @@ set(specs
     spec/wowless/blp_spec.lua
     spec/wowless/bubblewrap_spec.lua
     spec/wowless/hlist_spec.lua
+    # local addition (wow-ui-mockup): exercise fork-time addon registration.
+    spec/wowless/modules/loader_spec.lua
     spec/wowless/modules/warningqueue_spec.lua
     spec/wowless/modules/xml_spec.lua
     spec/wowless/sqlite_spec.lua

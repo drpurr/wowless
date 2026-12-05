@@ -9,10 +9,16 @@ local args = (function()
   run:option('-s --scripts', 'scripts to execute')
   run:option('-o --output', 'output file')
   run:flag('--frame0', 'write frame0 debug')
+  -- local addition (wow-ui-mockup): serve frame dumps from a fork snapshot.
+  run:flag('--zygote', 'fork a frame dump child per JSON request (Linux)')
   run:flag('--lite', 'do not load framexml')
   run:flag('--profile', 'dump profile')
   run:flag('--trackenums', 'track enums')
-  return parser:parse()
+  local options = parser:parse()
+  if options.zygote and (options.frame0 or options.profile) then
+    parser:error('--zygote cannot be combined with --frame0 or --profile')
+  end
+  return options
 end)()
 debug.setprofilingenabled(args.profile)
 local addonDirs = #args.addondir > 0 and args.addondir
@@ -31,6 +37,7 @@ local modules = runner.run({
   product = args.product,
   scripts = args.scripts,
   trackenums = args.trackenums,
+  zygote = args.zygote,
 })
 if args.profile then
   require('wowless.profiler').write({

@@ -1,4 +1,5 @@
-local setglobaltable = require('wowless.ext').setglobaltable
+local ext = require('wowless.ext')
+local setglobaltable = ext.setglobaltable
 local sorted = require('pl.tablex').sort
 
 --[[
@@ -38,10 +39,17 @@ require('lfs')
 local function run(cfg)
   assert(cfg, 'missing configuration')
   assert(cfg.product, 'missing product')
+  local json
+  if cfg.zygote then
+    assert(ext.fork, '--zygote requires Linux')
+    json = require('cjson')
+  end
   local loglevel = cfg.loglevel or 0
   local time0 = os.clock()
   if cfg.output then
     io.output(cfg.output)
+  elseif cfg.zygote then
+    io.output(io.stderr)
   end
   local function log(level, fmt, ...)
     if level <= loglevel then
@@ -77,6 +85,11 @@ local function run(cfg)
   local datalua = modules.datalua
   local runnercfg = datalua.config.runner or {}
   require('wowless.env').init(modules, not cfg.dir)
+  if cfg.zygote then
+    genv.__wowless.printf = function(fmt, ...)
+      io.write(string.format(fmt, ...))
+    end
+  end
   if cfg.trackenums then
     for ek, ev in pairs(genv.Enum) do
       setmetatable(ev, {
@@ -110,15 +123,8 @@ local function run(cfg)
     worldframe.frameStrata = 'WORLD'
     modules.points.SetAllPointsInternal(worldframe)
   end
-  return withglobaltable(genv, function()
-    loader.loadAddons()
-
-    local CallSafely = modules.security.CallSafely
-    local CallSandbox = modules.security.CallSandbox
-    local NextFrame = modules.mainloop.NextFrame
-    local SendEvent = modules.events.SendEvent
-    local UserData = modules.uiobjects.UserData
-
+  local SendEvent = modules.events.SendEvent
+  local function login()
     system.LogIn()
     SendEvent('PLAYER_LOGIN')
     SendEvent('UPDATE_CHAT_WINDOWS')
@@ -139,13 +145,74 @@ local function run(cfg)
         settings = {},
       })
     end
+  end
+
+  local function dumpFrame()
+    local render = require('wowless.render')
+    local screenWidth, screenHeight = system.GetScreenWidth(), system.GetScreenHeight()
+    local data = render.frames2rects(xmleval.frames, cfg.product, screenWidth, screenHeight, cfg.zygote)
+    return require('wowapi.yaml').pprint(data)
+  end
+
+  -- local addition (wow-ui-mockup): fork before unsigned addons and login mutate the UI.
+  if cfg.zygote then
+    withglobaltable(genv, loader.loadFrameXml)
+    -- Reclaim FrameXML's temporary allocations before children inherit the heap.
+    collectgarbage('collect')
+    assert(io.flush())
+    for line in io.lines() do
+      local start = ext.monotonic()
+      local pid = ext.fork()
+      if pid == 0 then
+        time0 = os.clock()
+        -- The child is short-lived, and GC would dirty pages from the snapshot.
+        collectgarbage('stop')
+        local ok, err = xpcall(function()
+          local request = json.decode(line)
+          assert(type(request) == 'table', 'expected a request object')
+          assert(type(request.out) == 'string' and request.out ~= '' and not request.out:find('%z'), 'invalid out path')
+          assert(type(request.addons) == 'table', 'expected an addons array')
+          for i, dir in pairs(request.addons) do
+            assert(type(i) == 'number', 'expected an addons array')
+            assert(type(dir) == 'string' and dir ~= '' and not dir:find('%z'), 'invalid addon path')
+          end
+          withglobaltable(genv, function()
+            loader.loadUserAddons(normalizeAddonDirs(request.addons))
+            login()
+            log(1, 'done with login events')
+            local contents = dumpFrame()
+            local file = assert(io.open(request.out, 'wb'))
+            assert(file:write(contents))
+            assert(file:close())
+          end)
+        end, debug.traceback)
+        if not ok then
+          io.stderr:write(tostring(err), '\n')
+          io.stderr:flush()
+        end
+        local flushed = io.flush()
+        ext._exit(ok and flushed and 0 or 1)
+      end
+      local status = ext.waitpid(pid)
+      assert(io.stdout:write(json.encode({ pid = pid, status = status, ms = ext.monotonic() - start }), '\n'))
+      assert(io.stdout:flush())
+    end
+    return
+  end
+
+  return withglobaltable(genv, function()
+    loader.loadAddons()
+
+    local CallSafely = modules.security.CallSafely
+    local CallSandbox = modules.security.CallSandbox
+    local NextFrame = modules.mainloop.NextFrame
+    local UserData = modules.uiobjects.UserData
+
+    login()
     if cfg.frame0 and cfg.output then
-      local render = require('wowless.render')
-      local screenWidth, screenHeight = system.GetScreenWidth(), system.GetScreenHeight()
       local function doit(name)
-        local data = render.frames2rects(xmleval.frames, cfg.product, screenWidth, screenHeight)
         local fn = path.join(path.dirname(cfg.output), name .. '.yaml')
-        require('pl.file').write(fn, require('wowapi.yaml').pprint(data))
+        require('pl.file').write(fn, dumpFrame())
       end
       doit('frame0')
       doit('frame1')

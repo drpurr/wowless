@@ -9,7 +9,8 @@ return function(addons, datalua, envmodule, events, loadercfg, log, xmleval)
   local signedAddonDirs = loadercfg.signedAddonDirs or {}
 
   local path = require('path')
-  local readFile = require('wowless.util').readfile
+  local util = require('wowless.util')
+  local readFile = util.readfile
 
   local function forAddon(addonName, addonEnv, addonRoot, useSecureEnv)
     return function(filename, closureTaint, secondaryFileName)
@@ -82,29 +83,32 @@ return function(addons, datalua, envmodule, events, loadercfg, log, xmleval)
     return false
   end
 
-  local function initAddons()
-    local lfs = require('lfs')
-    local function maybeAdd(dir, signed)
-      local name = path.basename(dir)
-      local key = name:lower()
-      if not addonData[key] then
-        local addon = resolveTocDir(dir)
-        if addon then
-          addon.name = name
-          addon.signed = signed
-          addon.dir = dir
-          addon.revwiths = {}
-          addon.bindings = resolveBindingsXml(dir)
-          addon.onlysecure = signed and addon.attrs.UseSecureEnvironment == '1'
-          addon.loadfirst = signed and (addon.onlysecure or addon.attrs.LoadFirst == '1')
-          addon.loadondemand = addon.attrs.LoadOnDemand == '1'
-          addon.loadable = isLoadable(addon)
-          addon.env = addon.attrs.SuppressLocalTableRef ~= '1' and {} or nil
-          addonData[key] = addon
-          table.insert(addonData, addon)
-        end
+  -- local addition (wow-ui-mockup): register TOCs discovered after the snapshot.
+  local function maybeAdd(dir, signed)
+    local name = path.basename(dir)
+    local key = name:lower()
+    if not addonData[key] then
+      local addon = resolveTocDir(dir)
+      if addon then
+        addon.name = name
+        addon.signed = signed
+        addon.dir = dir
+        addon.bindings = resolveBindingsXml(dir)
+        addon.onlysecure = signed and addon.attrs.UseSecureEnvironment == '1'
+        addon.loadfirst = signed and (addon.onlysecure or addon.attrs.LoadFirst == '1')
+        addon.loadondemand = addon.attrs.LoadOnDemand == '1'
+        addon.depnames = addon.deps
+        addon.optionaldepnames = addon.optionaldeps
+        addon.env = addon.attrs.SuppressLocalTableRef ~= '1' and {} or nil
+        addonData[key] = addon
+        table.insert(addonData, addon)
       end
     end
+    return addonData[key]
+  end
+
+  local function initAddons()
+    local lfs = require('lfs')
     local function isdir(d)
       return lfs.attributes(d, 'mode') == 'directory'
     end
@@ -139,13 +143,18 @@ return function(addons, datalua, envmodule, events, loadercfg, log, xmleval)
       local dir = path.dirname(d)
       maybeAddAll(dir == '' and '.' or dir)
     end
+  end
+
+  local function resolveDependencies()
     local allrevdeps = {}
     for _, addon in ipairs(addonData) do
+      addon.loadable = isLoadable(addon)
+      addon.revwiths = {}
       allrevdeps[addon] = {}
     end
     local q = {}
     for _, addon in ipairs(addonData) do
-      for _, depname in ipairs(addon.deps) do
+      for _, depname in ipairs(addon.depnames) do
         local dep = addonData[depname:lower()]
         if not dep then
           addon.loadable = false
@@ -176,12 +185,12 @@ return function(addons, datalua, envmodule, events, loadercfg, log, xmleval)
     end
     for _, addon in ipairs(loadables) do
       local deps = {}
-      for _, depname in ipairs(addon.deps) do
+      for _, depname in ipairs(addon.depnames) do
         table.insert(deps, (assert(addonData[depname:lower()], depname)))
       end
       addon.deps = deps
       local optionaldeps = {}
-      for _, depname in ipairs(addon.optionaldeps) do
+      for _, depname in ipairs(addon.optionaldepnames) do
         local dep = addonData[depname:lower()]
         if not dep then
           log(1, 'skipping unknown addon %q in optional deps of %q', depname, addon.name)
@@ -332,8 +341,10 @@ return function(addons, datalua, envmodule, events, loadercfg, log, xmleval)
     end
   end
 
-  local function loadAddons()
-    local loadables = initAddons()
+  local loadables
+  local function loadFrameXml()
+    initAddons()
+    loadables = resolveDependencies()
     log(1, 'loading loadfirst/secureenv framexml addons')
     for _, addon in ipairs(loadables) do
       if addon.loadfirst then
@@ -345,6 +356,16 @@ return function(addons, datalua, envmodule, events, loadercfg, log, xmleval)
       if not addon.loaded and addon.signed then
         (addon.loadondemand and doBootstrap or doLoadAddon)(addon)
       end
+    end
+  end
+
+  local function loadUserAddons(dirs)
+    if dirs and #dirs > 0 then
+      util.resetFileCache()
+      for _, dir in ipairs(dirs) do
+        assert(maybeAdd(dir), 'no valid toc for ' .. dir)
+      end
+      loadables = resolveDependencies()
     end
     log(1, 'loading non-framexml addons')
     local unsigned = {}
@@ -362,6 +383,11 @@ return function(addons, datalua, envmodule, events, loadercfg, log, xmleval)
       end
     end
     log(1, 'done loading addons')
+  end
+
+  local function loadAddons()
+    loadFrameXml()
+    loadUserAddons()
   end
 
   local function saveAllVariables()
@@ -392,6 +418,8 @@ return function(addons, datalua, envmodule, events, loadercfg, log, xmleval)
   return {
     loadAddon = loadAddon,
     loadAddons = loadAddons,
+    loadFrameXml = loadFrameXml,
+    loadUserAddons = loadUserAddons,
     saveAllVariables = saveAllVariables,
   }
 end
