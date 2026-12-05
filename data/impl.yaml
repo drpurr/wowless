@@ -44,8 +44,6 @@ table.isfrozen:
   impl:
 table.removeunordered:
   impl:
-table.removevalue:
-  impl:
 table.values:
   impl:
 GetFilteredAchievementID:

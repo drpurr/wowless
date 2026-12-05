@@ -364,6 +364,8 @@ Texture/SetGradient:
   luafile:
 Texture/SetTexCoord:
   luafile:
+TextureBase/SetRotation:
+  luafile:
 Texture/SetTexture:
   luafile:
 UIObject/GetObjectType:

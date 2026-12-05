@@ -3426,11 +3426,11 @@ FontInstance:
     GetFont:
       impl:
         uiobjectimpl: FontInstance/GetFont
+      inputs:
       outputs:
       - name: fontName
         type: string
       - name: fontHeight
-        stub: 12
         type: number
       - name: fontFlags
         type: string
@@ -3516,6 +3516,17 @@ FontInstance:
     SetFont:
       impl:
         uiobjectimpl: FontInstance/SetFont
+      inputs:
+      - name: fontFile
+        type: string
+      - name: fontHeight
+        type: number
+      - name: flags
+        nilable: true
+        type: string
+      outputs:
+      - name: success
+        type: boolean
     SetFontObject:
       impl:
         uiobjectimpl: FontInstance/SetFontObject
@@ -9258,8 +9269,7 @@ TextureBase:
       outputs:
     SetRotation:
       impl: # local addition (wow-ui-mockup); GetRotation stays a stub (its vector2 output)
-        setter:
-        - name: rotation
+        uiobjectimpl: TextureBase/SetRotation
       inputs:
       - name: radians
         type: number
