@@ -12,9 +12,20 @@ return function(addons, datalua, envmodule, events, loadercfg, log, xmleval)
   local util = require('wowless.util')
   local readFile = util.readfile
 
-  local function forAddon(addonName, addonEnv, addonRoot, useSecureEnv)
+  -- local addition (wow-ui-mockup): tell XML evaluation which addon owns each loaded file.
+  local function forAddon(addon, addonEnv, useSecureEnv)
+    local owner = addon.signed and 'Blizzard' or addon.name
     return function(filename, closureTaint, secondaryFileName)
-      return xmleval.LoadFile(addonName, addonEnv, addonRoot, useSecureEnv, filename, closureTaint, secondaryFileName)
+      return xmleval.LoadFile(
+        addon.name,
+        addonEnv,
+        addon.dir,
+        useSecureEnv,
+        filename,
+        closureTaint,
+        secondaryFileName,
+        owner
+      )
     end
   end
 
@@ -253,7 +264,7 @@ return function(addons, datalua, envmodule, events, loadercfg, log, xmleval)
     end
     local kindstr = forceSecure and ' (secure dependency)' or useSecureEnv and ' (secure)' or ''
     log(1, 'loading addon files for %s%s', addonName, kindstr)
-    local loadAddonFile = forAddon(addonName, addon.env, addon.dir, useSecureEnv)
+    local loadAddonFile = forAddon(addon, addon.env, useSecureEnv)
     for _, file in ipairs(addon.files) do
       if forceSecure and file.name:lower():sub(-4) == '.xml' then
         log(1, 'skipping insecure xml %s during forceSecure', file.name)
@@ -263,10 +274,10 @@ return function(addons, datalua, envmodule, events, loadercfg, log, xmleval)
         log(1, 'skipping %s because it was bootstrapped', file.name)
       elseif useSecureEnv and file.LoadIntoEnvironment == 'global' then
         log(1, 'loading secure %s in global env', file.name)
-        forAddon(addonName, addon.env, addon.dir, false)(file.name)
+        forAddon(addon, addon.env, false)(file.name)
       elseif not useSecureEnv and file.LoadIntoEnvironment == 'secure' then
         log(1, 'loading insecure %s in secureenv', file.name)
-        forAddon(addonName, addon.env, addon.dir, true)(file.name)
+        forAddon(addon, addon.env, true)(file.name)
       else
         loadAddonFile(file.name)
       end
@@ -318,7 +329,7 @@ return function(addons, datalua, envmodule, events, loadercfg, log, xmleval)
       doBootstrap(dep)
     end
     local env = addon.attrs.SuppressLocalTableRef ~= '1' and {} or nil
-    local loadAddonFile = forAddon(addon.name, env, addon.dir)
+    local loadAddonFile = forAddon(addon, env)
     for _, file in ipairs(addon.files) do
       if file.Bootstrap then
         dolog('loading bootstrap file %s', file.name)

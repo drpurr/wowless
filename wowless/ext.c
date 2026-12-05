@@ -31,6 +31,44 @@ static int wowless_ext_setglobaltable(lua_State *L) {
   return 1;
 }
 
+/* local addition (wow-ui-mockup): index references for frame names. */
+static int wowless_ext_tablekeys(lua_State *L) {
+  luaL_checktype(L, 1, LUA_TTABLE);
+  int strings_only = lua_toboolean(L, 2);
+  lua_settop(L, 2);
+  lua_newtable(L);
+  lua_pushnil(L);
+  while (lua_next(L, 1)) {
+    if (lua_istable(L, -1) &&
+        (!strings_only || lua_type(L, -2) == LUA_TSTRING)) {
+      lua_pushvalue(L, -1);
+      lua_rawget(L, 3);
+      if (lua_isnil(L, -1)) {
+        lua_pop(L, 1);
+        lua_pushvalue(L, -2);
+        lua_rawset(L, 3);
+      } else {
+        lua_pop(L, 2);
+      }
+    } else {
+      lua_pop(L, 1);
+    }
+  }
+  return 1;
+}
+
+/* local addition (wow-ui-mockup): skip UTF-8 repair for ASCII names. */
+static int wowless_ext_isascii(lua_State *L) {
+  size_t len;
+  const unsigned char *s = (const unsigned char *)luaL_checklstring(L, 1, &len);
+  unsigned char bits = 0;
+  for (size_t i = 0; i < len; i++) {
+    bits |= s[i];
+  }
+  lua_pushboolean(L, bits < 128);
+  return 1;
+}
+
 #ifdef __linux__
 static int wowless_ext_fork(lua_State *L) {
   pid_t pid = fork();
@@ -72,6 +110,8 @@ static int wowless_ext_monotonic(lua_State *L) {
 static struct luaL_Reg extlib[] = {
     {"getglobaltable", wowless_ext_getglobaltable},
     {"setglobaltable", wowless_ext_setglobaltable},
+    {"tablekeys",      wowless_ext_tablekeys     },
+    {"isascii",        wowless_ext_isascii       },
 #ifdef __linux__
     {"fork",           wowless_ext_fork          },
     {"waitpid",        wowless_ext_waitpid       },

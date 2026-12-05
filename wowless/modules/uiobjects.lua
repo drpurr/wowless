@@ -59,7 +59,9 @@ return function(parentkey, uiobjecttypes, visibility)
     end
   end
 
-  local function GetDebugName(frame)
+  -- local addition (wow-ui-mockup): allow a bulk caller to index parent keys once per parent.
+  local function GetDebugName(frame, getParentKey, ancestorName)
+    getParentKey = getParentKey or parentkey.GetParentKey
     local name = frame.name
     if name ~= nil then
       return name
@@ -67,13 +69,19 @@ return function(parentkey, uiobjecttypes, visibility)
     name = ''
     local parent = frame.parent
     while parent do
-      local key = parentkey.GetParentKey(frame) or tostring(frame):gsub('^%S+ 0x?0*', ''):lower()
+      local key = getParentKey(frame) or tostring(frame):gsub('^%S+ 0x?0*', ''):lower()
       name = key .. (name == '' and '' or ('.' .. name))
       local parentName = parent.name
       if parentName == 'UIParent' then
         break
       elseif parentName and parentName ~= '' then
         name = parentName .. '.' .. name
+        break
+      elseif ancestorName and parentName == nil then
+        local prefix = ancestorName(parent)
+        if prefix ~= '' then
+          name = prefix .. (name == '' and '' or ('.' .. name))
+        end
         break
       end
       frame = parent

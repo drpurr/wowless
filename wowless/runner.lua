@@ -207,6 +207,10 @@ local function run(cfg)
           end
           local loginStart = ext.monotonic()
           withglobals(function()
+            -- local addition (wow-ui-mockup): record ownership only for interactive sessions.
+            if request.out == nil then
+              xmleval.TrackFrameOwners()
+            end
             loader.loadUserAddons(normalizeAddonDirs(request.addons))
             login()
             log(1, 'done with login events')

@@ -1,6 +1,7 @@
 -- local addition (wow-ui-mockup): exercise session requests without loading FrameXML.
 describe('wowless.session', function()
   local handle = require('wowless.session')
+  local hlist = require('wowless.hlist')
   local json = require('cjson').new()
   json.decode_array_with_array_mt(true)
 
@@ -35,6 +36,53 @@ describe('wowless.session', function()
       },
       calls = { { dump = 'Root' } },
     },
+    -- local addition (wow-ui-mockup): exercise frame order, provenance, and null fields.
+    empty_frames = { command = { cmd = 'frames' }, reply = { ok = true, frames = {} } },
+    frames = {
+      command = { cmd = 'frames' },
+      populated = true,
+      reply = {
+        ok = true,
+        frames = {
+          {
+            name = 'Root',
+            global = 'Root',
+            type = 'Frame',
+            owner = 'Blizzard',
+            shown = false,
+            visible = false,
+            parent = json.null,
+          },
+          {
+            name = 'Root.Child',
+            global = 'Alias',
+            type = 'Button',
+            owner = 'OwnerTest',
+            shown = true,
+            visible = false,
+            parent = 'Root',
+          },
+          {
+            name = 'Root.Child.Leaf',
+            global = json.null,
+            type = 'Frame',
+            owner = 'eval',
+            shown = true,
+            visible = false,
+            parent = 'Root.Child',
+          },
+          {
+            name = 'OldName',
+            global = json.null,
+            type = 'Frame',
+            owner = 'eval',
+            shown = true,
+            visible = true,
+            parent = json.null,
+          },
+        },
+      },
+    },
     quit = { command = { cmd = 'quit' }, reply = { ok = true }, quit = true },
   }
 
@@ -58,6 +106,30 @@ describe('wowless.session', function()
           end,
         },
       }
+      -- local addition (wow-ui-mockup): use real debug-name and visibility logic with lightweight host frames.
+      local parentkey = require('wowless.modules.parentkey')({ config = {} })
+      local types = require('wowless.modules.uiobjecttypes')()
+      types.Add('frame', { name = 'Frame' })
+      types.Add('button', { name = 'Button' })
+      local visibility = require('wowless.modules.visibility')({})
+      local frames = hlist()
+      local genv = {}
+      if case.populated then
+        local root = { luarep = {}, name = 'Root', shown = false, type = 'frame' }
+        local child = { luarep = {}, owner = 'OwnerTest', parent = root, shown = true, type = 'button' }
+        local leaf = { luarep = {}, owner = 'eval', parent = child, shown = true, type = 'frame' }
+        local old = { luarep = {}, name = 'OldName', owner = 'eval', shown = true, type = 'frame' }
+        root.luarep.Child, child.luarep.Leaf = child.luarep, leaf.luarep
+        genv.Root, genv.Alias, genv.OldName = root.luarep, child.luarep, {}
+        for _, frame in ipairs({ root, child, leaf, old }) do
+          frames:insert(frame)
+        end
+      end
+      modules.env = { genv = genv }
+      modules.uiobjects = require('wowless.modules.uiobjects')(parentkey, types, visibility)
+      modules.uiobjecttypes = types
+      modules.visibility = visibility
+      modules.xmleval = { frames = frames }
       local function dump(frame)
         table.insert(calls, { dump = frame })
         return { frames = { { name = 'é\255', ancestors = {}, regions = {}, number = math.huge } } }
@@ -81,6 +153,9 @@ describe('wowless.session', function()
       end
       assert.same(case.calls or {}, calls)
       assert.same(case.quit or false, quit)
+      if reply.frames then
+        assert.same(json.array_mt, getmetatable(reply.frames))
+      end
       if reply.results then
         assert.same(json.array_mt, getmetatable(reply.results))
       end

@@ -82,6 +82,32 @@ return function(
   local RunScript = scripts.RunScript
   local new = cstubs.new
   local frames = hlist()
+  -- local addition (wow-ui-mockup): register Lua and XML sources without changing addon taint.
+  local sourceOwners = {}
+  local trackFrameOwners = false
+  local function sourceName(filename)
+    return '@' .. path.normalize(filename):gsub('/', '\\')
+  end
+
+  -- shortcut: dynamically compiled callbacks without a registered caller fall back to Blizzard.
+  local function creatingOwner()
+    local level = 2
+    while true do
+      local info = debug.getinfo(level, 'S')
+      if not info then
+        return 'Blizzard'
+      end
+      if info.source == '=zygote eval' then
+        return 'eval'
+      end
+      local owner = sourceOwners[info.source]
+      if owner then
+        return owner
+      end
+      level = level + 1
+    end
+  end
+
   local nextid = (function()
     local n = 0
     return function()
@@ -94,7 +120,7 @@ return function(
   -- here since CreateUIObject needs to call them and is defined first.
   local initEarlyAttrs, initAttrs, initScriptBindings, initKids
 
-  local function CreateUIObject(typename, objnamearg, parent, addonEnv, tmplsarg, id, layer, sublevel)
+  local function CreateUIObject(typename, objnamearg, parent, addonEnv, tmplsarg, id, layer, sublevel, xmlOwner)
     local objtype = uiobjecttypes.GetOrThrow(typename)
     local regid = nextid()
     local objp = new(regid, objtype.ctype)
@@ -108,6 +134,10 @@ return function(
     setmetatable(ud, objtype.hostMT)
     DoSetParent(ud, parent)
     if InheritsFrom(typename, 'frame') then
+      -- local addition (wow-ui-mockup): XML objects use the declaring file, including template children.
+      if trackFrameOwners then
+        ud.owner = xmlOwner or creatingOwner()
+      end
       frames:insert(ud)
     end
     local tmpls = {}
@@ -213,7 +243,7 @@ return function(
   local function loadstr(str, filename, line)
     local function doload()
       local pre = line and string.rep('\n', line - 1) or ''
-      return loadstring_untainted(pre .. str, '@' .. path.normalize(filename):gsub('/', '\\'))
+      return loadstring_untainted(pre .. str, sourceName(filename))
     end
     if filename:find('Wowless') then
       debug.setstacktaint('Wowless')
@@ -655,7 +685,8 @@ return function(
         ctx.useSecureEnv,
         path.join(ctx.dir, v),
         nil,
-        path.join(ctx.addonRoot, v)
+        path.join(ctx.addonRoot, v),
+        ctx.owner
       )
     elseif attr.impl.scope then
       return { [attr.impl.scope] = v }
@@ -709,7 +740,8 @@ return function(
     -- local addition (wow-ui-mockup): Font font=/height=/outline= had no impl.
     if phase == 'middle' and obj.SetFont and (e.attr.font or e.attr.height or e.attr.outline) then
       local file, height, flags = obj:GetFont()
-      local outline = e.attr.outline and ({ NORMAL = 'OUTLINE', THICK = 'THICKOUTLINE', NONE = '' })[e.attr.outline:upper()]
+      local outline = e.attr.outline
+        and ({ NORMAL = 'OUTLINE', THICK = 'THICKOUTLINE', NONE = '' })[e.attr.outline:upper()]
       obj:SetFont(e.attr.font or file, e.attr.height or height, outline or flags)
     end
   end
@@ -841,7 +873,7 @@ return function(
           local env = ctx.useAddonEnv and ctx.addonEnv or ctx.useSecureEnv and secureenv or genv
           local tmpls = intrinsicEntry and { intrinsicEntry.template, template } or { template }
           local objParent = uiobjecttypes.InheritsFrom(basetype, 'parentedobjectbase') and parent or nil
-          local obj = CreateUIObject(basetype, name, objParent, env, tmpls, nil, ctx.layer, ctx.sublevel)
+          local obj = CreateUIObject(basetype, name, objParent, env, tmpls, nil, ctx.layer, ctx.sublevel, ctx.owner)
           if ltype == 'worldframe' then
             -- WORLD is a real frameStrata value, but only WorldFrame has it,
             -- confirmed against a real client; it isn't reachable through
@@ -897,7 +929,7 @@ return function(
     end
   end
 
-  local function loadXml(addonName, addonEnv, addonRoot, useSecureEnv, filename, xmlstr)
+  local function loadXml(addonName, addonEnv, addonRoot, useSecureEnv, filename, xmlstr, owner)
     local dir = path.dirname(filename)
     security.CallSafely(function()
       local ctx = {
@@ -906,6 +938,7 @@ return function(
         addonRoot = addonRoot,
         dir = dir,
         filename = filename,
+        owner = owner,
         ignoreVirtual = false,
         intrinsic = false,
         useAddonEnv = false,
@@ -921,7 +954,7 @@ return function(
     end)
   end
 
-  function LoadFile(addonName, addonEnv, addonRoot, useSecureEnv, filename, closureTaint, secondaryFileName)
+  function LoadFile(addonName, addonEnv, addonRoot, useSecureEnv, filename, closureTaint, secondaryFileName, owner)
     filename = path.normalize(filename)
     security.CallSafely(function()
       log(2, 'loading file %s', filename)
@@ -938,8 +971,11 @@ return function(
         success, content = pcall(readFile, secondaryFileName)
       end
       if success then
+        -- local addition (wow-ui-mockup): identify the closest addon or Blizzard code on the creation stack.
+        owner = owner or 'Blizzard'
+        sourceOwners[sourceName(filename)] = owner
         if isXml then
-          loadXml(addonName, addonEnv, addonRoot, useSecureEnv, filename, content)
+          loadXml(addonName, addonEnv, addonRoot, useSecureEnv, filename, content, owner)
         else
           if addonName and addonRoot then
             local rootKey = importKey(path.normalize(addonRoot))
@@ -960,5 +996,9 @@ return function(
     frames = frames,
     import = import,
     LoadFile = LoadFile,
+    -- local addition (wow-ui-mockup): existing snapshot frames implicitly belong to Blizzard.
+    TrackFrameOwners = function()
+      trackFrameOwners = true
+    end,
   }
 end

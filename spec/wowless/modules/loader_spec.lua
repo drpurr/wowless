@@ -15,6 +15,7 @@ describe('loader', function()
       end
       local signed = addon('FrameXml', '')
       local loaded = {}
+      local owners = {}
       local loader = require('wowless.modules.loader')(
         { addons = {} },
         {
@@ -32,7 +33,11 @@ describe('loader', function()
         },
         { signedAddonDirs = { signed } },
         function() end,
-        { LoadFile = function() end }
+        {
+          LoadFile = function(name, ...)
+            owners[name] = select(7, ...)
+          end,
+        }
       )
       loader.loadFrameXml()
       assert.same({ 'FrameXml' }, loaded)
@@ -41,6 +46,8 @@ describe('loader', function()
       local second = addon('Second', '')
       loader.loadUserAddons({ first, second })
       assert.same({ 'FrameXml', 'Second', 'First' }, loaded)
+      -- local addition (wow-ui-mockup): signed and unsigned files carry their creation provenance.
+      assert.same({ FrameXml = 'Blizzard', First = 'First', Second = 'Second' }, owners)
     end)
     assert(dir.rmtree(root))
     assert(ok, err)
