@@ -566,7 +566,7 @@ Frame:
       type: boolean
     clipchildren:
       impl:
-        method: SetClipsChildren
+        field: clipsChildren
       type: boolean
     debugid:
       type: number

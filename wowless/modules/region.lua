@@ -171,9 +171,7 @@ return function(dirty, fontinstance, system, visibility)
   end
 
   local function IsRectValid(r)
-    -- local change (wow-ui-mockup): the client lays out every frame before it draws, so by the time
-    -- addon code asks, the rect exists; wowless computes it on demand instead.
-    return validate(r)
+    return r.valid and not r.dirty
   end
 
   local function SetHeight(r, h)
