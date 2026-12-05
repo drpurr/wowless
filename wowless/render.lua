@@ -1,4 +1,18 @@
-local function frames2rects(hframes, product, screenWidth, screenHeight, visibleOnly)
+local function frames2rects(hframes, product, screenWidth, screenHeight, visibleOnly, root)
+  -- local addition (wow-ui-mockup): filter by object identity, preserving dump order and ancestry.
+  if root then
+    local selected = require('wowless.hlist')()
+    for frame in hframes:entries() do
+      local ancestor = frame
+      while ancestor and ancestor ~= root do
+        ancestor = ancestor:GetParent()
+      end
+      if ancestor then
+        selected:insert(frame)
+      end
+    end
+    hframes = selected
+  end
   -- local change (wow-ui-mockup): use the region module's absolute rect (it handles scale and
   -- text-sized FontStrings) instead of re-deriving rects from anchor points here.
   local rects = {}

@@ -981,6 +981,8 @@ lua2c(
   wowless.modules.xmlwarningqueue=${CMAKE_CURRENT_SOURCE_DIR}/wowless/modules/xmlwarningqueue.lua
   wowless.profiler=${CMAKE_CURRENT_SOURCE_DIR}/wowless/profiler.lua
   wowless.runner=${CMAKE_CURRENT_SOURCE_DIR}/wowless/runner.lua
+  # local addition (wow-ui-mockup): interactive zygote command handler.
+  wowless.session=${CMAKE_CURRENT_SOURCE_DIR}/wowless/session.lua
   wowless.luaobject=c
   wowless.secure=c
   wowless.uiobject=c
@@ -1086,6 +1088,8 @@ add_lua_executable(
   runtests
   ${CMAKE_CURRENT_SOURCE_DIR}/tools/runtests.lua
   argparse
+  # local addition (wow-ui-mockup): exercise the JSON session protocol.
+  luacjson
   ${dataluas}
   date
   luaexpat
@@ -1256,6 +1260,8 @@ set(specs
     spec/wowless/modules/loader_spec.lua
     spec/wowless/modules/warningqueue_spec.lua
     spec/wowless/modules/xml_spec.lua
+    # local addition (wow-ui-mockup): exercise the session dispatcher without FrameXML.
+    spec/wowless/session_spec.lua
     spec/wowless/sqlite_spec.lua
     spec/wowless/toc_spec.lua
     spec/wowless/util_spec.lua)

@@ -147,11 +147,15 @@ local function run(cfg)
     end
   end
 
-  local function dumpFrame()
+  -- local addition (wow-ui-mockup): share the dump schema between YAML and session JSON.
+  local function frameData(root)
     local render = require('wowless.render')
     local screenWidth, screenHeight = system.GetScreenWidth(), system.GetScreenHeight()
-    local data = render.frames2rects(xmleval.frames, cfg.product, screenWidth, screenHeight, cfg.zygote)
-    return require('wowapi.yaml').pprint(data)
+    return render.frames2rects(xmleval.frames, cfg.product, screenWidth, screenHeight, cfg.zygote, root)
+  end
+
+  local function dumpFrame()
+    return require('wowapi.yaml').pprint(frameData())
   end
 
   -- local addition (wow-ui-mockup): fork before unsigned addons and login mutate the UI.
@@ -160,7 +164,26 @@ local function run(cfg)
     -- Reclaim FrameXML's temporary allocations before children inherit the heap.
     collectgarbage('collect')
     assert(io.flush())
-    for line in io.lines() do
+    -- local addition (wow-ui-mockup): keep unread pipe bytes available to either process after fork.
+    assert(io.stdin:setvbuf('no'))
+    local function writeReply(line)
+      assert(io.stdout:write(line, '\n'))
+      assert(io.stdout:flush())
+    end
+    local handle = require('wowless.session')
+    local function sessionDump(name)
+      local root
+      if name then
+        local frame = genv[name]
+        root = type(frame) == 'table' and modules.uiobjects.UserData(frame)
+        assert(xmleval.frames:has(root), 'unknown frame: ' .. name)
+      end
+      return frameData(root)
+    end
+    local function withglobals(fn)
+      return withglobaltable(genv, fn)
+    end
+    for line in io.stdin:lines() do
       local start = ext.monotonic()
       local pid = ext.fork()
       if pid == 0 then
@@ -170,21 +193,42 @@ local function run(cfg)
         local ok, err = xpcall(function()
           local request = json.decode(line)
           assert(type(request) == 'table', 'expected a request object')
-          assert(type(request.out) == 'string' and request.out ~= '' and not request.out:find('%z'), 'invalid out path')
+          -- local addition (wow-ui-mockup): keep one-shot output when out is supplied.
+          if request.out ~= nil then
+            assert(
+              type(request.out) == 'string' and request.out ~= '' and not request.out:find('%z'),
+              'invalid out path'
+            )
+          end
           assert(type(request.addons) == 'table', 'expected an addons array')
           for i, dir in pairs(request.addons) do
             assert(type(i) == 'number', 'expected an addons array')
             assert(type(dir) == 'string' and dir ~= '' and not dir:find('%z'), 'invalid addon path')
           end
-          withglobaltable(genv, function()
+          local loginStart = ext.monotonic()
+          withglobals(function()
             loader.loadUserAddons(normalizeAddonDirs(request.addons))
             login()
             log(1, 'done with login events')
-            local contents = dumpFrame()
-            local file = assert(io.open(request.out, 'wb'))
-            assert(file:write(contents))
-            assert(file:close())
+            if request.out then
+              local contents = dumpFrame()
+              local file = assert(io.open(request.out, 'wb'))
+              assert(file:write(contents))
+              assert(file:close())
+            end
           end)
+          -- local addition (wow-ui-mockup): the child owns the pipe until quit or EOF.
+          if request.out == nil then
+            collectgarbage('restart')
+            writeReply(json.encode({ ok = true, ready = true, ms = ext.monotonic() - loginStart }))
+            for command in io.stdin:lines() do
+              local reply, quit = handle(command, modules, sessionDump, withglobals, ext.monotonic)
+              writeReply(reply)
+              if quit then
+                break
+              end
+            end
+          end
         end, debug.traceback)
         if not ok then
           io.stderr:write(tostring(err), '\n')
@@ -194,8 +238,7 @@ local function run(cfg)
         ext._exit(ok and flushed and 0 or 1)
       end
       local status = ext.waitpid(pid)
-      assert(io.stdout:write(json.encode({ pid = pid, status = status, ms = ext.monotonic() - start }), '\n'))
-      assert(io.stdout:flush())
+      writeReply(json.encode({ pid = pid, status = status, ms = ext.monotonic() - start }))
     end
     return
   end
