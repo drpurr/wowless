@@ -35571,9 +35571,11 @@ GetAccountExpansionLevel:
 GetAchievementCategory:
   impl: GetAchievementCategory
   inputs:
-  - type: number
+  - name: achievementID
+    type: number
   outputs:
-  - type: number
+  - name: categoryID
+    type: number
 GetAchievementComparisonInfo:
 GetAchievementCriteriaInfo:
   impl: GetAchievementCriteriaInfo
@@ -35583,19 +35585,32 @@ GetAchievementCriteriaInfo:
   - name: criteriaIndex
     type: number
   outputs:
-  - type: string
-  - type: number
-  - type: boolean
-  - type: number
-  - type: number
-  - type: string
-  - type: number
-  - type: number
-  - type: string
-  - type: number
-  - type: boolean
-  - type: number
-  - type: number
+  - name: criteriaString
+    type: string
+  - name: criteriaType
+    type: number
+  - name: completed
+    type: boolean
+  - name: quantity
+    type: number
+  - name: reqQuantity
+    type: number
+  - name: charName
+    type: string
+  - name: flags
+    type: number
+  - name: assetID
+    type: number
+  - name: quantityString
+    type: string
+  - name: criteriaID
+    type: number
+  - name: eligible
+    type: boolean
+  - name: duration
+    type: number
+  - name: elapsed
+    type: number
 GetAchievementCriteriaInfoByID:
   inputs:
   - name: achievementID
@@ -35621,25 +35636,42 @@ GetAchievementInfo:
   impl: GetAchievementInfo
   mayreturnnothing: true
   inputs:
-  - type: number
-  - nilable: true
+  - name: achievementOrCategoryID
+    type: number
+  - name: index
+    nilable: true
     type: number
   outputs:
-  - type: number
-  - type: string
-  - type: number
-  - type: boolean
-  - type: number
-  - type: number
-  - type: number
-  - type: string
-  - type: number
-  - type: number
-  - type: string
-  - type: boolean
-  - type: boolean
-  - type: string
-  - type: boolean
+  - name: id
+    type: number
+  - name: name
+    type: string
+  - name: points
+    type: number
+  - name: completed
+    type: boolean
+  - name: month
+    type: number
+  - name: day
+    type: number
+  - name: year
+    type: number
+  - name: description
+    type: string
+  - name: flags
+    type: number
+  - name: icon
+    type: number
+  - name: rewardText
+    type: string
+  - name: isGuild
+    type: boolean
+  - name: wasEarnedByMe
+    type: boolean
+  - name: earnedBy
+    type: string
+  - name: isStatistic
+    type: boolean
 GetAchievementLink:
 GetAchievementNumCriteria:
   impl: GetAchievementNumCriteria
@@ -35647,7 +35679,8 @@ GetAchievementNumCriteria:
   - name: achievementID
     type: number
   outputs:
-  - type: number
+  - name: numCriteria
+    type: number
 GetAchievementNumRewards:
 GetAchievementReward:
 GetAchievementSearchProgress:
@@ -36021,25 +36054,35 @@ GetCategoryAchievementPoints:
 GetCategoryInfo:
   impl: GetCategoryInfo
   inputs:
-  - type: number
+  - name: categoryID
+    type: number
   outputs:
-  - type: string
-  - type: number
-  - type: number
+  - name: categoryName
+    type: string
+  - name: parentCategoryID
+    type: number
+  - name: flags
+    type: number
 GetCategoryList:
   impl: GetCategoryList
   outputs:
-  - type: table
+  - name: categoryIDs
+    type: table
 GetCategoryNumAchievements:
   impl: GetCategoryNumAchievements
   inputs:
-  - type: number
-  - nilable: true
+  - name: categoryID
+    type: number
+  - name: includeAll
+    nilable: true
     type: boolean
   outputs:
-  - type: number
-  - type: number
-  - type: number
+  - name: numAchievements
+    type: number
+  - name: numCompleted
+    type: number
+  - name: numIncomplete
+    type: number
 GetCemeteryPreference:
   inputs:
   outputs:
@@ -36496,10 +36539,12 @@ GetFileStreamingStatus:
 GetFilteredAchievementID:
   impl: GetFilteredAchievementID
   inputs:
-  - type: number
+  - name: index
+    type: number
   mayreturnnothing: true
   outputs:
-  - type: number
+  - name: achievementID
+    type: number
 GetFlexRaidDungeonInfo:
 GetFlyoutID:
 GetFlyoutInfo:
@@ -36727,7 +36772,8 @@ GetGuildBankWithdrawMoney:
 GetGuildCategoryList:
   impl: GetGuildCategoryList
   outputs:
-  - type: table
+  - name: categoryIDs
+    type: table
 GetGuildChallengeInfo:
   inputs:
   - name: index
@@ -37832,7 +37878,8 @@ GetNumExpansions:
 GetNumFilteredAchievements:
   impl: GetNumFilteredAchievements
   outputs:
-  - type: number
+  - name: numAchievements
+    type: number
 GetNumFlexRaidDungeons:
 GetNumFlyouts:
 GetNumGroupChannels:
@@ -39000,7 +39047,8 @@ GetStatistic:
 GetStatisticsCategoryList:
   impl: GetStatisticsCategoryList
   outputs:
-  - type: table
+  - name: categoryIDs
+    type: table
 GetStringFromModifiers:
   inputs:
   - name: modifiers
