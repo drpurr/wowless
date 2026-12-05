@@ -32,7 +32,7 @@ local function factory(theProduct)
   end
 
   -- local addition (wow-ui-mockup): CSV fallback for db2s tools/db2.lua cannot parse (offset-map tables such as
-  -- ItemSparse). extracts/<product>/db2/<Table>.csv (e.g. from wago.tools) is read by column name; columns the CSV
+  -- ItemSparse). db2csv/<product>/<Table>.csv or extracts/<product>/db2/<Table>.csv in the build dir (e.g. from wago.tools) is read by column name; columns the CSV
   -- lacks stay NULL.
   local function csvRows(text)
     local rows, row, field, i, n, quoted = {}, {}, {}, 1, #text, false
@@ -118,7 +118,10 @@ local function factory(theProduct)
         end
       end)
       if not success then
-        local csv = require('pl.file').read(('extracts/%s/db2/%s.csv'):format(theProduct, k))
+        -- local change (wow-ui-mockup): db2csv/ survives re-extraction, which clears extracts/.
+        local readFile = require('pl.file').read
+        local csv = readFile(('db2csv/%s/%s.csv'):format(theProduct, k))
+          or readFile(('extracts/%s/db2/%s.csv'):format(theProduct, k))
         if not csv then
           error('failed to populate ' .. k .. ': ' .. msg)
         end
@@ -146,10 +149,13 @@ end)()
 local filebase = args.full and 'data' or 'schema'
 local filename = ('%s_%s.sqlite3'):format(args.product, filebase)
 
-require('pl.file').delete(filename)
+-- local change (wow-ui-mockup): build into a temp file so a failed populate keeps the previous database.
+local tmpname = filename .. '.tmp'
+require('pl.file').delete(tmpname)
 local create, populate = factory(args.product)
-local db = create(filename)
+local db = create(tmpname)
 if args.full then
   populate(db)
 end
 db:close()
+assert(os.rename(tmpname, filename))

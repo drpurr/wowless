@@ -52,10 +52,30 @@ end)()
 
 local fonts = {} -- local addition (wow-ui-mockup): font= files, saved for text measurement
 
+-- local addition (wow-ui-mockup): the CDN withholds a few db2s for wowf (SpellMisc, Item). wago.tools serves
+-- the same file by FileDataID for this exact build; it only fills a gap.
+local function wago(fdid)
+  if not fdid then
+    return nil
+  end
+  local url = ('https://wago.tools/api/casc/%d?version=%s.%s&download'):format(fdid, build.version, build.build)
+  local pipe = io.popen(('curl -sfL -A wowless-fetch %q'):format(url))
+  local body = pipe and pipe:read('*a')
+  if pipe then
+    pipe:close()
+  end
+  return body ~= '' and body or nil
+end
+-- local addition (wow-ui-mockup): TOC-listed files the CDN withholds (e.g. Blizzard_UIPanels_Game
+-- Mainline/ContainerFrame.lua on wowf 70888) come from a client UI dump when WOWLESS_UI_SOURCE names one.
+local uiSource = os.getenv('WOWLESS_UI_SOURCE')
+local fromDump = {} -- path:lower() -> content
+local unfetched = {}
+
 local processFile = (function()
   local lxp = require('lxp')
   local function doProcessFile(fn, root)
-    local content = fetch(fn)
+    local content = fetch(fn) or fromDump[fn:lower()]
     if not content then
       return
     end
@@ -100,7 +120,17 @@ local function processTocDir(dir)
     save(tocName, tocContent)
     local files = tocutil.parse(toccfg, tocContent).files
     for _, file in ipairs(files) do
-      processFile(joinRelative(tocName, file.name), dir)
+      local fn = joinRelative(tocName, file.name)
+      if not processFile(fn, dir) then
+        local body = uiSource and require('pl.file').read(path.join(uiSource, fn))
+        if body then
+          fromDump[fn:lower()] = body
+          print('copied ' .. fn .. ' from WOWLESS_UI_SOURCE (missing on the CDN)')
+          processFile(fn, dir)
+        else
+          table.insert(unfetched, fn)
+        end
+      end
     end
   end
   local bindingsName, bindingsContent
@@ -122,12 +152,7 @@ for db in pairs(dofile('runtime/' .. product .. '_dblist.lua')) do
   if not content then
     -- The CDN withholds some tables for wowf (SpellMisc, Item). wago.tools serves the same file by
     -- FileDataID for this exact build; it only fills a gap, and only DB2 bytes are accepted.
-    local url = ('https://wago.tools/api/casc/%d?version=%s.%s&download'):format(fdids[db:lower()], build.version, build.build)
-    local pipe = io.popen(('curl -sfL -A wowless-fetch %q'):format(url))
-    local body = pipe and pipe:read('*a')
-    if pipe then
-      pipe:close()
-    end
+    local body = wago(fdids[db:lower()])
     if body and body:sub(1, 3) == 'WDC' then
       content = body
       print('fetched db2 ' .. db .. ' from wago.tools (missing on the CDN)')
@@ -157,3 +182,7 @@ for font in pairs(fonts) do
 end
 
 save('roothash.lua', require('tools.util').returntable(fetch:rootnamehashes()))
+-- local addition (wow-ui-mockup): say which TOC-listed files are missing instead of dropping them silently.
+for _, fn in ipairs(unfetched) do
+  print('WARNING: missing on the CDN and not in WOWLESS_UI_SOURCE: ' .. fn)
+end
