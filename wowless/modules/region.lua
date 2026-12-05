@@ -210,6 +210,9 @@ return function(dirty, fontinstance, system, visibility)
     IsCollapsed = IsCollapsed,
     IsRectValid = IsRectValid,
     SetHeight = SetHeight,
+    UpdateScreenRect = function()
+      screen.right, screen.top = system.GetScreenWidth(), system.GetScreenHeight()
+    end,
     SetSize = SetSize,
     SetWidth = SetWidth,
   }

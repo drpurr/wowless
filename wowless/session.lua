@@ -7,6 +7,29 @@ json.decode_array_with_array_mt(true)
 json.decode_invalid_numbers(false)
 json.encode_number_precision(16)
 
+local function applyScreen(screen, modules)
+  if screen == nil then
+    return
+  end
+  assert(type(screen) == 'table', 'expected a screen object')
+  for _, key in ipairs({ 'width', 'height', 'uiScale' }) do
+    local value = screen[key]
+    assert(type(value) == 'number' and value > 0 and value < math.huge, 'invalid screen ' .. key)
+  end
+  local uiparent = assert(modules.uiobjects.UserData(modules.env.genv.UIParent))
+  modules.system.SetPhysicalScreenSize(screen.width, screen.height)
+  modules.region.UpdateScreenRect()
+  for _, object in pairs(modules.uiobjects.userdata) do
+    if object.anchoredBy then
+      modules.dirty.SetDirty(object)
+    end
+  end
+  uiparent:SetScale(screen.uiScale)
+  local setCVar = modules.cvars['C_CVar.SetCVar']
+  setCVar('uiScale', tostring(screen.uiScale))
+  setCVar('useUiScale', '1')
+end
+
 local function utf8(s)
   return (s:gsub('[\128-\255][\128-\191]*', function(bytes)
     local a, b = bytes:byte(1, 2)
@@ -186,4 +209,7 @@ local function handle(line, modules, dump, withglobals, monotonic)
   return json.encode(reply), quit
 end
 
-return handle
+return {
+  applyScreen = applyScreen,
+  handle = handle,
+}

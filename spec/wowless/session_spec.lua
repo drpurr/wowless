@@ -1,9 +1,97 @@
 -- local addition (wow-ui-mockup): exercise session requests without loading FrameXML.
 describe('wowless.session', function()
-  local handle = require('wowless.session')
+  local session = require('wowless.session')
+  local handle = session.handle
   local hlist = require('wowless.hlist')
   local json = require('cjson').new()
   json.decode_array_with_array_mt(true)
+  json.encode_number_precision(16)
+
+  local screens = {
+    default_screen = { width = 1280, height = 720, scale = '1' },
+    custom_screen = {
+      screen = { width = 2560, height = 1440, uiScale = 0.64 },
+      width = 1365.333333333333,
+      height = 768,
+      scale = '0.64',
+    },
+  }
+  for name, case in pairs(screens) do
+    it(name, function()
+      local system = require('wowless.modules.system')()
+      local dirty = require('wowless.modules.dirty')()
+      local region = require('wowless.modules.region')(dirty, nil, system, {})
+      local uiparent = setmetatable({
+        anchoredBy = {},
+        dirty = true,
+        width = 0,
+        height = 0,
+        points = {
+          TOPLEFT = { nil, 'TOPLEFT', 0, 0 },
+          BOTTOMRIGHT = { nil, 'BOTTOMRIGHT', 0, 0 },
+        },
+        scale = 1,
+        GetEffectiveScale = function(self)
+          return self.scale
+        end,
+        GetScale = function(self)
+          return self.scale
+        end,
+        SetScale = function(self, scale)
+          self.scale = scale
+        end,
+      }, { __index = region })
+      local genv = setmetatable({ UIParent = uiparent }, { __index = _G })
+      local modules = {
+        system = system,
+        dirty = dirty,
+        region = region,
+        env = { genv = genv },
+        uiobjects = {
+          userdata = { uiparent },
+          UserData = function(object)
+            return object
+          end,
+        },
+        cvars = require('wowless.modules.cvars')({ cvars = {} }, {}),
+        security = {
+          CallSandbox = function(fn, ...)
+            return true, fn(...)
+          end,
+        },
+      }
+      assert.same({ 0, 0, 1280, 720 }, { uiparent:GetScaledRect() })
+      local request = json.decode(json.encode({ addons = {}, screen = case.screen }))
+      session.applyScreen(request.screen, modules)
+      local function command(fields)
+        return json.decode((handle(json.encode(fields), modules, function()
+          return require('wowless.render').frames2rects(
+            hlist(),
+            'wowf',
+            system.GetScreenWidth(),
+            system.GetScreenHeight()
+          )
+        end, function(fn)
+          local setglobaltable = require('wowless.ext').setglobaltable
+          local previous = setglobaltable(genv)
+          local ok, result = pcall(fn)
+          setglobaltable(previous)
+          assert.is_true(ok, result)
+          return result
+        end, function()
+          return 0
+        end)))
+      end
+      local dump = command({ cmd = 'dump' }).dump
+      assert.same({ case.width, case.height }, { dump.screenWidth, dump.screenHeight })
+      local rect = json.decode(json.encode({ uiparent:GetScaledRect() }))
+      assert.same({ 0, 0, case.width, case.height }, rect)
+      assert.same({ ok = true, ms = 0, results = { case.scale } }, command({
+        cmd = 'eval',
+        code = 'return UIParent:GetScale()',
+      }))
+    end)
+  end
 
   local cases = {
     eval = {

@@ -170,7 +170,7 @@ local function run(cfg)
       assert(io.stdout:write(line, '\n'))
       assert(io.stdout:flush())
     end
-    local handle = require('wowless.session')
+    local session = require('wowless.session')
     local function sessionDump(name)
       local root
       if name then
@@ -207,6 +207,7 @@ local function run(cfg)
           end
           local loginStart = ext.monotonic()
           withglobals(function()
+            session.applyScreen(request.screen, modules)
             -- local addition (wow-ui-mockup): record ownership only for interactive sessions.
             if request.out == nil then
               xmleval.TrackFrameOwners()
@@ -226,7 +227,7 @@ local function run(cfg)
             collectgarbage('restart')
             writeReply(json.encode({ ok = true, ready = true, ms = ext.monotonic() - loginStart }))
             for command in io.stdin:lines() do
-              local reply, quit = handle(command, modules, sessionDump, withglobals, ext.monotonic)
+              local reply, quit = session.handle(command, modules, sessionDump, withglobals, ext.monotonic)
               writeReply(reply)
               if quit then
                 break
