@@ -70,6 +70,11 @@ C_Texture.GetAtlasInfo_11_1_5:
     UiTextureAtlasElement: Name COLLATE NOCASE
     UiTextureAtlasMember: UiTextureAtlasElementID
   type: lookup
+C_Texture.GetAtlasInfo_forever:
+  indexes:
+    UiTextureAtlasElement: Name COLLATE NOCASE
+    UiTextureAtlasMember: UiTextureAtlasElementID
+  type: lookup
 C_Traits.GetTreeInfo:
   type: lookup
 C_Traits.GetEntryInfo:
@@ -154,6 +159,11 @@ GetSpecializationInfoForSpecID:
 GetTalentPrereqs:
   type: cursor
 Texture.SetAtlas:
+  indexes:
+    UiTextureAtlasElement: Name COLLATE NOCASE
+    UiTextureAtlasMember: UiTextureAtlasElementID
+  type: lookup
+Texture.SetAtlasForever:
   indexes:
     UiTextureAtlasElement: Name COLLATE NOCASE
     UiTextureAtlasMember: UiTextureAtlasElementID

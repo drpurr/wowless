@@ -354,6 +354,12 @@ Texture/SetAtlas:
       atlas:
     sqls:
     - Texture.SetAtlas
+Texture/SetAtlasForever:
+  luafile:
+    modules:
+      atlas:
+    sqls:
+    - Texture.SetAtlasForever
 Texture/IsDesaturated:
   luafile:
 Texture/SetDesaturated:

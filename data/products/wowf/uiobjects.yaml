@@ -9143,7 +9143,7 @@ TextureBase:
       outputs:
     SetAtlas:
       impl:
-        uiobjectimpl: Texture/SetAtlas
+        uiobjectimpl: Texture/SetAtlasForever
       inputs:
       - name: atlas
         nilable: true

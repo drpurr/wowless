@@ -17,5 +17,5 @@ INNER JOIN UiTextureAtlas AS a ON m.UiTextureAtlasID = a.ID
 INNER JOIN UiTextureAtlasElement AS e ON m.UiTextureAtlasElementID = e.ID
 WHERE
   e.Name = ?1 COLLATE NOCASE -- noqa
--- local change (wow-ui-mockup): Forever's own art set first, then the 1x canvas.
-ORDER BY a.UiTextureAtlasSetID DESC, a.UiCanvasID ASC;
+-- local change (wow-ui-mockup): the 1x canvas first.
+ORDER BY a.UiCanvasID ASC;

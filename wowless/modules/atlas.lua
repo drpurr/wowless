@@ -36,6 +36,7 @@ return function(env)
 
   local function SetAtlas(
     t,
+    useAtlasSize,
     elementName,
     atlasHeight,
     atlasWidth,
@@ -44,7 +45,10 @@ return function(env)
     committedFlags,
     committedLeft,
     committedRight,
-    committedTop
+    committedTop,
+    overrideHeight,
+    overrideWidth,
+    uiCanvasID
   )
     if atlasHeight then
       t:SetTexture(fileDataID)
@@ -60,6 +64,14 @@ return function(env)
       t.atlas = elementName
       -- local addition (wow-ui-mockup): later SetTexCoord calls are relative to this rect, as in the client.
       t.atlasRect = { committedLeft / atlasWidth, committedRight / atlasWidth, committedTop / atlasHeight, committedBottom / atlasHeight }
+      -- local addition (wow-ui-mockup): honour useAtlasSize like the client does.
+      if useAtlasSize then
+        local div = uiCanvasID == 2 and 2 or 1 -- canvas 2 members are 2x art
+        t:SetSize(
+          overrideWidth and overrideWidth ~= 0 and overrideWidth or (committedRight - committedLeft) / div,
+          overrideHeight and overrideHeight ~= 0 and overrideHeight or (committedBottom - committedTop) / div
+        )
+      end
     end
   end
 

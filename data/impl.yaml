@@ -290,6 +290,12 @@ C_Texture.GetAtlasInfo_11_1_5:
       atlas:
     sqls:
     - C_Texture.GetAtlasInfo_11_1_5
+C_Texture.GetAtlasInfo_forever:
+  impl:
+    modules:
+      atlas:
+    sqls:
+    - C_Texture.GetAtlasInfo_forever
 C_Timer.After:
   moduledelegate:
     name: time
