@@ -585,6 +585,9 @@ GetNumTalentTabs:
       units:
     sqls:
     - GetNumTalentTabs
+GetPhysicalScreenSize:
+  moduledelegate:
+    name: system
 GetScreenHeight:
   moduledelegate:
     name: system

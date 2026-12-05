@@ -2,11 +2,12 @@ return function(dirty, fontinstance, system, visibility)
   local IsVisible = visibility.IsVisible
   local SetDirty = dirty.SetDirty
 
+  local rootWidth, rootHeight = system.GetRootSize()
   local screen = {
     bottom = 0,
     left = 0,
-    right = system.GetScreenWidth(),
-    top = system.GetScreenHeight(),
+    right = rootWidth,
+    top = rootHeight,
   }
 
   local pxf = {
@@ -211,7 +212,7 @@ return function(dirty, fontinstance, system, visibility)
     IsRectValid = IsRectValid,
     SetHeight = SetHeight,
     UpdateScreenRect = function()
-      screen.right, screen.top = system.GetScreenWidth(), system.GetScreenHeight()
+      screen.right, screen.top = system.GetRootSize()
     end,
     SetSize = SetSize,
     SetWidth = SetWidth,

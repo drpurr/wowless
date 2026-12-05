@@ -38185,13 +38185,12 @@ GetPetSpellHitChanceModifier:
     type: number
 GetPetTimeRemaining:
 GetPhysicalScreenSize:
+  impl: GetPhysicalScreenSize
   inputs:
   outputs:
   - name: sizeX
-    stub: 1024
     type: number
   - name: sizeY
-    stub: 768
     type: number
 GetPlayerFacing:
   inputs:

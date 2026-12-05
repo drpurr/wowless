@@ -8,12 +8,14 @@ describe('wowless.session', function()
   json.encode_number_precision(16)
 
   local screens = {
-    default_screen = { width = 1280, height = 720, scale = '1' },
-    custom_screen = {
-      screen = { width = 2560, height = 1440, uiScale = 0.64 },
-      width = 1365.333333333333,
+    default_screen = { width = 1280, height = 720, scale = '1', client = { 1280, 720, 1280, 720 } },
+    -- client values from an in-game /dump at 3440x1440, uiScale 0.66
+    probe_screen = {
+      screen = { width = 3440, height = 1440, uiScale = 0.66 },
+      width = 1834.666666666667,
       height = 768,
-      scale = '0.64',
+      scale = '0.66',
+      client = { 2779.7976074219, 1163.6362304688, 3440, 1440 },
     },
   }
   for name, case in pairs(screens) do
@@ -68,8 +70,7 @@ describe('wowless.session', function()
           return require('wowless.render').frames2rects(
             hlist(),
             'wowf',
-            system.GetScreenWidth(),
-            system.GetScreenHeight()
+            system.GetRootSize()
           )
         end, function(fn)
           local setglobaltable = require('wowless.ext').setglobaltable
@@ -84,6 +85,10 @@ describe('wowless.session', function()
       end
       local dump = command({ cmd = 'dump' }).dump
       assert.same({ case.width, case.height }, { dump.screenWidth, dump.screenHeight })
+      local width, height, physicalWidth, physicalHeight = unpack(case.client)
+      assert.near(width, system.GetScreenWidth(), 1e-3)
+      assert.near(height, system.GetScreenHeight(), 1e-3)
+      assert.same({ physicalWidth, physicalHeight }, { system.GetPhysicalScreenSize() })
       local rect = json.decode(json.encode({ uiparent:GetScaledRect() }))
       assert.same({ 0, 0, case.width, case.height }, rect)
       assert.same({ ok = true, ms = 0, results = { case.scale } }, command({

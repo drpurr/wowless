@@ -150,7 +150,7 @@ local function run(cfg)
   -- local addition (wow-ui-mockup): share the dump schema between YAML and session JSON.
   local function frameData(root)
     local render = require('wowless.render')
-    local screenWidth, screenHeight = system.GetScreenWidth(), system.GetScreenHeight()
+    local screenWidth, screenHeight = system.GetRootSize()
     return render.frames2rects(xmleval.frames, cfg.product, screenWidth, screenHeight, cfg.zygote, root)
   end
 

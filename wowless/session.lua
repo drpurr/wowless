@@ -17,7 +17,7 @@ local function applyScreen(screen, modules)
     assert(type(value) == 'number' and value > 0 and value < math.huge, 'invalid screen ' .. key)
   end
   local uiparent = assert(modules.uiobjects.UserData(modules.env.genv.UIParent))
-  modules.system.SetPhysicalScreenSize(screen.width, screen.height)
+  modules.system.SetScreen(screen.width, screen.height, screen.uiScale)
   modules.region.UpdateScreenRect()
   for _, object in pairs(modules.uiobjects.userdata) do
     if object.anchoredBy then
